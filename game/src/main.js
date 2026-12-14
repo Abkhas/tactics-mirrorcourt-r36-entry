@@ -34,11 +34,11 @@ cv.addEventListener('click', ev => {
   const my = (ev.clientY - r.top) * 640 / r.height;
   if (st.screen !== 'battle') { st.screen = 'battle'; draw(st); return; }
   // Priced-options buttons (right panel).
-  if (mx > 612 && mx < 994) {
+  if (mx > 638 && mx < 1016) {
     const fc = orderForecast(st);
-    const optTop = 110 + 20 + 18 + (fc ? fc.hits.length * 17 : 0) + 18;
+    const optTop = 108 + 20 + 18 + (fc ? fc.hits.length * 17 : 0) + 18;
     for (let i = 0; i < 3; i++) {
-      if (my > optTop + i * 42 && my < optTop + i * 42 + 38) { decide(i + 1); return; }
+      if (my > optTop + i * 48 && my < optTop + i * 48 + 44) { decide(i + 1); return; }
     }
   }
   const gx = Math.floor((mx - BX) / TILE), gy = Math.floor((my - BY) / TILE);
