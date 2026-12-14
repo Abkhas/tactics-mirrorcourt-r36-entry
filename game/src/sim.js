@@ -53,10 +53,20 @@ function coverState() {
       friendlyHp: 142, combos: 47, kills: 96, battlesWon: 16 },
     banner: null, hover: null,
   };
-  // Hand-place the story tiles: Mira on high ground, her flank below.
-  st.terrain[2][2] = 1;  // high ground under Mira
-  st.terrain[4][4] = 7;  // bell stone mid-board
-  st.terrain[3][7] = 8;  // hush tiles near the boss
+  // Hand-place the story tiles so terrain visibly prices every number:
+  // Mira on high ground (+2), Hound shoved into wet Shallows (steam +4),
+  // Knight in Forest full cover (-3 now, echoes halved), Joss on open
+  // meadow (echo lands full 18) ringed by the tiles that would reprice
+  // it: Forest halves to 9, Shallows steams to 22, Hush fizzles to 0,
+  // Bell Stone rings to 21. The board is the plan.
+  st.terrain[2][2] = 1;  // high ground under Mira: elevation +2
+  st.terrain[1][5] = 4;  // shallows under Hound: wet, Fireball steams +4
+  st.terrain[3][7] = 2;  // forest under Knight: full cover -3 / echo halved
+  st.terrain[4][4] = 0;  // open meadow under Joss: echo lands full 18
+  st.terrain[4][3] = 2;  // forest beside Joss: full cover would halve to 9
+  st.terrain[4][5] = 4;  // shallows beside Joss: wet steam would make 22
+  st.terrain[5][3] = 8;  // hush tile beside Joss: echo would fizzle to 0
+  st.terrain[3][5] = 7;  // bell stone beside Joss: echo would ring to 21
   st.terrain[5][2] = 0;  // meadow under Ilya: boss echo lands full 18+18
   st.terrain[2][6] = 0;  // meadow under Repeater: Fireball lands full 16
   const mira = unit('Mira', 'hero', 'pyre', 2, 2, 27, 34);
@@ -100,12 +110,13 @@ function coverState() {
   E(knt, 'Mirror Slash', 2, -1, 3, 'slash east: 12 HP', false);
   E(joss, 'Kite Arrow', 3, -1, 4, 'arrow on the Archer: 11 HP', false);
   E(mira, 'Ember Dart', 4, 0, 4, 'dart east: 8 HP', false);
+  st.units.find(u => u.name === 'Hush Hound').statuses.push('Soak');
   st.selected = mira.id;
   st.aim = { x: 6, y: 2 }; // Fireball burst centre: kills Repeater + Hush Hound
   st.log = [
-    'R6: Mira orders Fireball at (6,2). Echo queued: +2 turns, same aim.',
-    'Forecast exact: 14 base, kills 2 foes now. Echo: 18 HP on Joss.',
-    'Cancel the echo for 9 HP, redirect for 1 relic charge, or let it fire.',
+    'R5 ECHO Tolling 13\u21927 halved by Forest (33\u219226)',
+    'R5 PUSH Hound into Shallows: Fireball steams +4',
+    'R6 preview exact, no hit%: every terrain modifier priced before you confirm.',
   ];
   return st;
 }
@@ -140,8 +151,29 @@ function forecastHit(st, caster, skill, target, isEcho) {
     u.hp > 0 && dist(u, target) === 1);
   if (flanked && skill.dmg > 0) { parts.push(['flank', 2]); total += 2; }
   if (isEcho && skill.dmg > 0) { parts.push(['echo amplification', 2]); total += 2; }
-  const cover = terrainAt(st, target.x, target.y).cover;
-  if (cover && skill.dmg > 0) { parts.push(['cover', -cover]); total -= cover; }
+  // Terrain prices the hit AND the echo. Wet Shallows: Burn steams,
+  // Shock conducts, +4 either way. Bell/Choir/Storm tiles amplify an
+  // echo landing on them. Full cover (Forest/Ruins) is -3 against an
+  // order but HALVES an echo. A Hush tile fizzles an echo to 0.
+  const tt = terrainAt(st, target.x, target.y);
+  if (tt.name === 'Shallows' && skill.dmg > 0 && skill.status === 'Burn') {
+    parts.push(['wet steam', 4]); total += 4;
+  } else if (tt.name === 'Shallows' && skill.dmg > 0 && skill.status === 'Shock') {
+    parts.push(['wet conduct', 4]); total += 4;
+  }
+  if (isEcho && tt.echoBonus && skill.dmg > 0) {
+    parts.push([tt.name.toLowerCase() + ' echo', tt.echoBonus]); total += tt.echoBonus;
+  }
+  const cover = tt.cover;
+  if (isEcho && cover >= 3 && skill.dmg > 0) {
+    const halved = Math.ceil(total / 2);
+    parts.push(['full cover halves echo', halved - total]); total = halved;
+  } else if (cover && skill.dmg > 0) {
+    parts.push([cover >= 3 ? 'full cover' : 'cover', -cover]); total -= cover;
+  }
+  if (isEcho && tt.name === 'Hush Tiles' && skill.dmg > 0) {
+    parts.push(['hush tile: echo fizzles', -total]); total = 0;
+  }
   let combo = null;
   if (target.statuses.length && skill.dmg > 0) {
     combo = comboFor(target.statuses[0], skill.status);
@@ -189,8 +221,38 @@ function echoGhosts(st) {
   return out;
 }
 
+// Standing on a tile is a status: wet/ember/frost/thorn/salt tiles mark
+// whoever enters (or is pushed in), and combos read those marks.
+function applyTerrainEntry(st, u) {
+  const mark = { 'Shallows': 'Soak', 'Ember Field': 'Burn',
+    'Frost Shelf': 'Chill', 'Thorn Patch': 'Bleed', 'Salt Flat': 'Blind' }[
+    terrainAt(st, u.x, u.y).name];
+  if (mark && !u.statuses.includes(mark)) {
+    u.statuses.push(mark);
+    st.log.push(u.name + ' enters ' + terrainAt(st, u.x, u.y).name +
+      ' \u2014 ' + mark + '. Terrain reprices the next echo on them.');
+  }
+  return mark || null;
+}
+
+// What would this echo cost the target if it stood on terrain idx?
+// The cover strip prices Joss's neighbouring tiles with this, live.
+function echoPriceOnTerrain(st, caster, skill, target, terrainIdx) {
+  const keep = st.terrain[target.y][target.x];
+  st.terrain[target.y][target.x] = terrainIdx;
+  const f = forecastHit(st, caster, skill, target, true);
+  st.terrain[target.y][target.x] = keep;
+  return f;
+}
+
 function applyHit(st, source, skill, target, isEcho) {
   const f = forecastHit(st, source, skill, target, isEcho);
+  if (isEcho && f.total === 0 && skill.dmg > 0 &&
+      terrainAt(st, target.x, target.y).name === 'Hush Tiles') {
+    st.log.push('ECHO: ' + skill.name + ' fizzles on the Hush tile under ' +
+      target.name + ' \u2014 0 HP. Silence is a tile you can stand on.');
+    return f;
+  }
   if (skill.dmg < 0) { // healing skill
     target.hp = Math.min(target.maxHp, target.hp - skill.dmg);
     st.log.push(target.name + ' healed ' + (-skill.dmg) + ' HP' + (isEcho ? ' (echo)' : ''));
@@ -205,6 +267,25 @@ function applyHit(st, source, skill, target, isEcho) {
     (target.hp <= 0 ? ' — KILL' : ', ' + target.hp + ' HP left'));
   if (f.combo) { st.stats.combos++; st.log.push('COMBO ' + f.combo.formula); }
   if (target.hp <= 0 && target.side === 'foe') st.stats.kills++;
+  // Tide skills PUSH: shove the target 1 tile away from the caster.
+  // The shove is the point \u2014 into Shallows to steam/conduct the echo,
+  // into Forest to halve it, onto Hush to silence it.
+  if (skill.status === 'Soak' && skill.dmg > 0 && target.hp > 0) {
+    const adx = target.x - source.x, ady = target.y - source.y;
+    const steps = Math.abs(adx) >= Math.abs(ady)
+      ? [[Math.sign(adx), 0], [0, Math.sign(ady)]]
+      : [[0, Math.sign(ady)], [Math.sign(adx), 0]];
+    const step = steps.find(([sx, sy]) => (sx || sy) &&
+      inBoard(target.x + sx, target.y + sy) &&
+      !unitAt(st, target.x + sx, target.y + sy));
+    if (step) {
+      const px = target.x + step[0], py = target.y + step[1];
+      target.x = px; target.y = py;
+      st.log.push('PUSH: ' + target.name + ' shoved onto ' +
+        terrainAt(st, px, py).name + ' (' + px + ',' + py + ').');
+      applyTerrainEntry(st, target);
+    }
+  }
   return f;
 }
 
@@ -217,7 +298,8 @@ function giveOrder(st) {
     id: uid++, unitId: fc.caster.id, unitName: fc.caster.name,
     side: fc.caster.side, skill: fc.skill.name,
     dx: fc.aim.x - fc.caster.x, dy: fc.aim.y - fc.caster.y,
-    dueIn: LAW.echoDelay, friendly: fc.echoHits.some(h => h.unit.side === fc.caster.side),
+    dueIn: terrainAt(st, fc.caster.x, fc.caster.y).name === 'Echo Well'
+      ? LAW.echoDelay - 1 : LAW.echoDelay, friendly: fc.echoHits.some(h => h.unit.side === fc.caster.side),
     note: 'echo of ' + fc.skill.name, cancelled: false,
   });
   fc.caster.acted = true;
@@ -287,7 +369,14 @@ function endRound(st) {
     const skill = SKILLS.find(s => s.name === e.skill) ||
       { name: e.skill, dmg: e.skill === 'Double Toll' ? 16 : 10,
         shape: 'cross', status: 'Shock' };
-    const tiles = shapeTiles(skill.shape, u.x + e.dx, u.y + e.dy);
+    // Mirror Sand reflects an echo landing on it: dx flips sign.
+    let edx = e.dx;
+    if (inBoard(u.x + e.dx, u.y + e.dy) &&
+        terrainAt(st, u.x + e.dx, u.y + e.dy).name === 'Mirror Sand') {
+      edx = -e.dx;
+      st.log.push('ECHO: ' + e.skill + ' reflects off Mirror Sand.');
+    }
+    const tiles = shapeTiles(skill.shape, u.x + edx, u.y + e.dy);
     const victims = tiles.map(t => unitAt(st, t.x, t.y)).filter(Boolean);
     if (!victims.length) st.log.push('ECHO: ' + e.skill + ' lands on empty tiles. The law keeps its word.');
     for (const v of victims) applyHit(st, u, skill, v, true);
@@ -308,8 +397,9 @@ function checkEnd(st) {
   else if (!heroes.length) st.banner = 'SQUAD LOST — your own echoes did it';
 }
 
-// Sheet 2 state: two rounds later. Mira cancelled for 9; the other
-// echoes fired, the Knight died to Senn's toll, Joss stands at 24 HP.
+// Sheet 2 state: two rounds later. Mira cancelled for 9; the wet
+// Hound steamed and died, Forest full cover saved the Knight at
+// 13 HP, Joss stands at 24 HP on open ground.
 function resolvedState() {
   const st = coverState();
   st.screen = 'resolved'; st.round = 8;
@@ -318,16 +408,16 @@ function resolvedState() {
   const repeater = st.units.find(u => u.name === 'Repeater');
   const hound = st.units.find(u => u.name === 'Hush Hound');
   const knight = st.units.find(u => u.name === 'Twice-Told Knight');
-  repeater.hp = 0; hound.hp = 0; knight.hp = 0;
+  repeater.hp = 0; hound.hp = 0; knight.hp = 13; // 26 - 13: Forest full cover saved him
   st.units.find(u => u.name === 'THE SECOND VOICE').hp = 58;
   st.echoes = st.echoes.filter(e => e.dueIn > 2);
   for (const e of st.echoes) e.dueIn -= 2;
-  st.stats.cancelled++; st.stats.echoesFired += 2; st.stats.kills += 3;
+  st.stats.cancelled++; st.stats.echoesFired += 2; st.stats.kills += 2;
   st.log = [
-    'R6: Fireball kills Repeater (12 HP) and Hush Hound (15 HP). Exact.',
+    'R6: Fireball 24 on wet Hound (14+2 high+4 steam+4 Steam Burst), 16 on Repeater. Both die.',
+    'R6: Knight in Forest takes 13 (14+2 high-3 full cover): 26\u219213. Terrain saved him.',
     'R6: Mira pays 9 HP. Her Fireball echo is cancelled before it exists.',
-    'R8: Senn\u2019s Tolling Strike echo fires: Knight takes 13, dies.',
-    'R8: Joss stands on (4,4) at 24 HP. The 18 HP echo never landed.',
+    'R8: Joss stands on open meadow at 24 HP. The 18 HP echo never landed.',
     'Net of the decision: paid 9, saved 18, kept the flank. +9 HP, exact.',
   ];
   st.banner = 'ECHO CANCELLED';

@@ -237,6 +237,29 @@ function drawBoard(st) {
     tx(u.boss ? '2ND VOICE ' + u.hp : (SHORT[u.name] || u.name) + ' ' + u.hp,
       cx, byy + 5.5, u.boss ? 10.5 : 11.5, '#fff', true, 'center');
   }
+  // Terrain labels: the tile IS the modifier, priced in-world. The
+  // echo landing ring around Joss shows every repricing tile live:
+  // Forest halves, Shallows steams, Hush fizzles, Bell Stone rings.
+  if (st.screen === 'battle') {
+    const mira = st.units.find(u => u.name === 'Mira');
+    const joss = st.units.find(u => u.name === 'Joss');
+    const fb = SKILLS.find(k => k.name === 'Fireball');
+    const price = i => echoPriceOnTerrain(st, mira, fb, joss, i).total;
+    const pill = (gx, gy, text, fill, dy) => {
+      ctx.font = '800 10px ' + FONT;
+      const w = ctx.measureText(text).width + 12;
+      const cxp = BX + gx * TILE + TILE / 2, cyp = BY + gy * TILE + (dy || 10);
+      rr(cxp - w / 2, cyp - 9, w, 18, 5, fill, 'rgba(255,255,255,0.9)');
+      tx(text, cxp, cyp + 0.5, 10, '#fff', true, 'center');
+    };
+    pill(2, 2, '\u25B2 HIGH +2', '#8a6d1f');
+    pill(5, 1, 'WET +4 STEAM', '#1d6f8e');
+    pill(7, 3, 'FULL COVER \u22123', '#1d4d2b');
+    pill(3, 4, 'FOREST \u00BD \u2192 ' + price(2), '#1d4d2b', TILE - 20);
+    pill(5, 4, 'WET \u2192 ' + price(4), '#1d6f8e');
+    pill(3, 5, 'HUSH \u2192 ' + price(8), '#5c5546');
+    pill(5, 3, 'BELL \u2192 ' + price(7), '#8a6d1f');
+  }
   // In-world feedback tags: exact damage/KILL on targets, echo price
   // on the flank, boss double-echo on its victim.
   if (fc) for (const h of fc.hits) {
@@ -295,7 +318,7 @@ function drawRight(st) {
     tx('A. CANCELLED (taken)', X + 28, y + 18, 13, '#14532d', true);
     tx('paid 9 HP', X + 28, y + 42, 20, '#14532d', true);
     tx('Joss keeps 24 HP', X + 28, y + 66, 13, '#333');
-    tx('flank holds the bell stone', X + 28, y + 84, 11.5, '#555');
+    tx('flank holds open ground', X + 28, y + 84, 11.5, '#555');
     rr(X + 194, y, 170, 92, 8, '#fde2e4', '#c81e2b');
     tx('B. LET IT FIRE', X + 206, y + 18, 13, '#7f1d1d', true);
     tx('lose 18 HP', X + 206, y + 42, 20, '#7f1d1d', true);
@@ -305,18 +328,21 @@ function drawRight(st) {
     tx('NET: paid 9, saved 18 \u2192 +9 HP, exact. No dice rolled.', X + 16, y, 14, '#123524', true);
     y += 34;
   } else if (fc) {
-    tx('ORDER BEING PRICED — exact, no hit%', X + 16, y, 13.5, '#7a4d00', true); y += 23;
-    tx(fc.caster.name + ' (Pyre Adept) \u2192 ' + fc.skill.name + ' \u00B7 ' +
-      fc.skill.dmg + ' dmg \u00B7 rng ' + fc.skill.range + ' \u00B7 burst',
-      X + 16, y, 14, '#14213d', true); y += 21;
+    tx('ORDER PRICED \u2014 exact, terrain itemised', X + 16, y, 13, '#7a4d00', true); y += 20;
+    tx(fc.caster.name + ' \u25B2 \u2192 ' + fc.skill.name + ' ' + fc.skill.dmg +
+      ' dmg \u00B7 rng ' + fc.skill.range + ' \u00B7 burst \u00B7 no hit%',
+      X + 16, y, 13.5, '#14213d', true); y += 18;
     for (const h of fc.hits) {
-      const pn = { 'high ground': 'high', 'echo amplification': 'echo amp' };
+      const pn = { 'high ground': 'high', 'wet steam': 'steam',
+        'full cover': 'cover', 'Steam Burst': 'combo' };
       const hn = { 'Hush Hound': 'Hound', 'Twice-Told Knight': 'Knight' }[h.unit.name] || h.unit.name;
-      tx('\u2022 ' + hn + ' ' + h.unit.hp + ' HP: takes ' + h.total + ' (14+2 high)' +
-        (h.kills ? ' \u2192 KILL' : ' \u2192 ' + h.hpAfter + ' HP left'),
-        X + 16, y, 13.5, h.kills ? '#b3001b' : '#333', h.kills); y += 19;
+      const maths = h.parts.map((pt, i) => i === 0 ? String(pt[1])
+        : (pt[1] >= 0 ? '+' : '\u2212') + Math.abs(pt[1]) + ' ' + (pn[pt[0]] || pt[0])).join('');
+      tx('\u2022 ' + hn + ' ' + h.unit.hp + ': ' + h.total + ' = ' + maths +
+        (h.kills ? ' \u2192 KILL' : ' \u2192 ' + h.hpAfter + ' left'),
+        X + 16, y, 13, h.kills ? '#b3001b' : '#333', h.kills); y += 17;
     }
-    tx('ECHO +2: same aim \u2192 Joss takes 18. Decide:', X + 16, y + 3, 13.5, '#1d5fc4', true); y += 24;
+    tx('ECHO +2: Joss takes 18 (open ground). Decide:', X + 16, y, 13, '#1d5fc4', true); y += 18;
     // Numbered priced options — the decision, in two seconds.
     const opts = [
       ['1  LET IT FIRE', 'kill 2 foes now, lose 18 HP in 2 turns', '#fde2e4', '#c81e2b'],
@@ -324,37 +350,63 @@ function drawRight(st) {
       ['3  REDIRECT ECHO', 'spend 1 relic charge (' + st.relicCharges + ' left), aim it at the boss', '#e3f0ff', '#1d5fc4'],
     ];
     for (const [a, b, fill, edge] of opts) {
-      rr(X + 16, y, Wd - 32, 42, 8, fill, edge);
-      tx(a, X + 28, y + 14, 16, edge, true);
-      tx(b, X + 28, y + 31, 13, '#333');
-      y += 48;
+      rr(X + 16, y, Wd - 32, 38, 8, fill, edge);
+      tx(a, X + 28, y + 12, 15.5, edge, true);
+      tx(b, X + 28, y + 28, 12.5, '#333');
+      y += 42;
     }
-    y += 2;
+    // Terrain prices the echo: same Fireball echo, five tiles Joss
+    // could stand on in 2 turns, priced live by the sim.
+    const joss = st.units.find(u => u.name === 'Joss');
+    const price = i => echoPriceOnTerrain(st, fc.caster, fc.skill, joss, i).total;
+    rr(X + 16, y, Wd - 32, 54, 8, '#eef6ee', '#2f6b3a');
+    tx('TERRAIN PRICES THE ECHO \u2014 tile decides', X + 28, y + 12, 12, '#1d4d2b', true);
+    const cells = [['OPEN', price(0), 'full 18', '#5da24e'],
+      ['FOREST', price(2), '\u00BD cover', '#1d4d2b'],
+      ['WET', price(4), '+4 steam', '#1d6f8e'],
+      ['HUSH', price(8), 'fizzle', '#5c5546'],
+      ['BELL', price(7), '+3 ring', '#8a6d1f']];
+    cells.forEach(([name, val, sub, col], i) => {
+      const cxp = X + 22 + i * 68;
+      rr(cxp, y + 21, 62, 28, 6, '#fff', col);
+      tx(name + ' ' + val, cxp + 31, y + 31, 12, col, true, 'center');
+      tx(sub, cxp + 31, y + 43, 10, '#555', false, 'center');
+    });
+    y += 60;
   }
   // Boss card + telegraphed intents.
-  rr(X + 16, y, Wd - 32, 56, 8, '#2b1035');
+  rr(X + 16, y, Wd - 32, 48, 8, '#2b1035');
   const boss = st.units.find(u => u.boss);
-  tx('BOSS: THE SECOND VOICE  ' + (boss ? boss.hp : 0) + '/120 HP', X + 28, y + 15, 15, '#f3c6ff', true);
+  tx('BOSS: THE SECOND VOICE  ' + (boss ? boss.hp : 0) + '/120 HP', X + 28, y + 13, 14.5, '#f3c6ff', true);
   tx('law-break: its echoes fire TWICE (18+18 on Ilya in 2).',
-    X + 28, y + 34, 12.5, '#e9d5ff');
-  tx('intent: Toll \u2192 Senn, 8 exact.', X + 28, y + 47, 12.5, '#e9d5ff');
-  y += 68;
-  tx('ENEMY INTENTS \u2014 telegraphed, exact', X + 16, y, 12.5, '#7a4d00', true); y += 12;
+    X + 28, y + 29, 11.5, '#e9d5ff');
+  tx('intent: Toll \u2192 Senn, 8 exact.', X + 28, y + 42, 11.5, '#e9d5ff');
+  y += 58;
+  tx('ENEMY INTENTS \u2014 telegraphed, exact', X + 16, y, 12, '#7a4d00', true); y += 8;
   const foes = st.units.filter(u => u.side === 'foe' && u.hp > 0 && !u.boss);
   foes.forEach((f, i) => {
-    const cxp = X + 16 + (i % 2) * 178, cyp = y + Math.floor(i / 2) * 34;
-    rr(cxp, cyp, 170, 30, 6, '#fde2e4', '#e5a3ab');
-    drawFigure(f, cxp + 18, cyp + 16, 0.5);
+    const cxp = X + 16 + (i % 2) * 178, cyp = y + Math.floor(i / 2) * 30;
+    rr(cxp, cyp, 170, 28, 6, '#fde2e4', '#e5a3ab');
+    drawFigure(f, cxp + 18, cyp + 15, 0.45);
     const SH = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer', 'Bell Wraith': 'Wraith',
       'Twice-Told Knight': 'Knight', 'Static Imp': 'Imp' };
-    tx((SH[f.name] || f.name) + ' ' + f.hp + ' HP', cxp + 38, cyp + 10, 11.5, '#7f1d1d', true);
-    tx(f.intent.text + ' \u00B7 ' + f.intent.dmg, cxp + 38, cyp + 22, 11, '#444');
+    tx((SH[f.name] || f.name) + ' ' + f.hp + ' HP' +
+      (f.statuses.length ? ' \u00B7 ' + f.statuses.join('+').toUpperCase() : ''),
+      cxp + 38, cyp + 9, 11, '#7f1d1d', true);
+    tx(f.intent.text + ' \u00B7 ' + f.intent.dmg, cxp + 38, cyp + 21, 10.5, '#444');
   });
-  y += Math.ceil(foes.length / 2) * 34 + 6;
+  y += Math.ceil(foes.length / 2) * 30 + 2;
+  if (st.screen === 'battle') {
+    // Feedback log strip: last two resolved echoes, exact numbers.
+    rr(X + 16, y, Wd - 32, 34, 7, '#17384a');
+    tx('LOG \u00B7 ' + st.log[0], X + 26, y + 10, 10.5, '#eaf4f4');
+    tx(st.log[1], X + 26, y + 24, 10.5, '#9fd8e8');
+    y += 38;
+  }
   if (st.screen === 'resolved') {
     y += 4;
     tx('LOG', X + 16, y, 12, '#7a4d00', true); y += 17;
-    for (const line of st.log.slice(-4)) y = wrap(line, X + 16, y, Wd - 32, 11.5, '#555', 14) + 1;
+    for (const line of st.log.slice(-5)) y = wrap(line, X + 16, y, Wd - 32, 11, '#555', 13.5) + 1;
   }
 }
 
@@ -434,8 +486,8 @@ function drawCodex(st) {
     32, 520, 15.5, '#fff');
   tx('Cancel an echo: 9 HP.  Redirect an echo: 1 relic charge.  Let it fire: full damage, friendly fire included.',
     32, 546, 15.5, '#fff');
-  tx('Deterministic exact forecast for the order AND its echo before you confirm. No hit%, no hidden RNG.',
-    32, 572, 15.5, '#cfe8ec');
+  tx('Terrain prices the echo: full cover halves it, wet steams/conducts +4, Hush fizzles it to 0, Bell rings +3.',
+    32, 572, 14.5, '#cfe8ec');
   drawFooter(st);
 }
 
@@ -470,7 +522,7 @@ function drawLedger(st) {
   }
   // 36-battle map with bosses marked.
   rr(16, 318, 994, 272, 10, '#17384a');
-  tx('36 BATTLES \u00B7 6 REGIONS \u00B7 12 BOSSES MARKED \u25C6 \u00B7 the campaign ends at THE LAST WORD',
+  tx('36 BATTLES \u00B7 6 REGIONS \u00B7 12 BOSSES \u25C6 \u00B7 terrain prices every echo \u00B7 ends at THE LAST WORD',
     32, 340, 15, '#ffd670', true);
   BATTLES.forEach((b, i) => {
     const x = 32 + (i % 12) * 80, yy = 366 + Math.floor(i / 12) * 70;

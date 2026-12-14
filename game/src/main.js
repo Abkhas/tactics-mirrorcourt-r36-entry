@@ -36,9 +36,9 @@ cv.addEventListener('click', ev => {
   // Priced-options buttons (right panel).
   if (mx > 612 && mx < 994) {
     const fc = orderForecast(st);
-    const optTop = 114 + 23 + 21 + (fc ? fc.hits.length * 18 : 0) + 22 + 17 + 23;
+    const optTop = 110 + 20 + 18 + (fc ? fc.hits.length * 17 : 0) + 18;
     for (let i = 0; i < 3; i++) {
-      if (my > optTop + i * 42 && my < optTop + i * 42 + 37) { decide(i + 1); return; }
+      if (my > optTop + i * 42 && my < optTop + i * 42 + 38) { decide(i + 1); return; }
     }
   }
   const gx = Math.floor((mx - BX) / TILE), gy = Math.floor((my - BY) / TILE);
@@ -49,9 +49,11 @@ cv.addEventListener('click', ev => {
     const sel = byId(st, st.selected);
     // Clicking a nearby empty tile moves (and the move echoes too);
     // clicking further aims the selected skill there.
-    if (sel && !u && dist(sel, { x: gx, y: gy }) <= sel.move && !sel.moved) {
+    const roadBonus = terrainAt(st, sel.x, sel.y).name === 'Old Road' ? 1 : 0;
+    if (sel && !u && dist(sel, { x: gx, y: gy }) <= sel.move + roadBonus && !sel.moved) {
       const dx = gx - sel.x, dy = gy - sel.y;
       sel.x = gx; sel.y = gy; sel.moved = true;
+      applyTerrainEntry(st, sel); // wet/ember/frost/thorn/salt mark you
       st.echoes.push({ id: uid++, unitId: sel.id, unitName: sel.name,
         side: sel.side, skill: 'Move', dx, dy, dueIn: LAW.echoDelay,
         friendly: false, note: 'echo move (' + dx + ',' + dy + ')', cancelled: false });

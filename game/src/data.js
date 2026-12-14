@@ -17,7 +17,9 @@ const STATUSES = ['Burn', 'Soak', 'Chill', 'Shock', 'Root', 'Bleed',
   'Blind', 'Mark', 'Shield', 'Haste', 'Slow', 'Echo-lock'];
 
 // 16 classes. Each has 5 priced skills below (80 total). dmg is exact:
-// forecast = base + high ground 2 + flank 2 - cover 3, no hit% anywhere.
+// forecast = base + elevation 2 + flank 2 + wet steam/conduct 4
+// - cover (full cover halves echoes), no hit% anywhere. Terrain prices
+// the echo: the tile a unit stands on in 2 turns decides what it pays.
 const CLASSES = [
   { id: 'pyre',    name: 'Pyre Adept',    glyph: 'P', color: '#e4572e', hp: 34, move: 3, role: 'area fire' },
   { id: 'tide',    name: 'Tidecaller',    glyph: 'T', color: '#2e86ab', hp: 36, move: 3, role: 'push + soak' },
@@ -158,22 +160,22 @@ const FOES = FOE_NAMES.map((name, i) => ({
 const TERRAINS = [
   { name: 'Meadow', move: 1, cover: 0, color: '#5da24e', note: 'open ground' },
   { name: 'High Ground', move: 1, cover: 0, color: '#c9a44a', note: '+2 damage from here' },
-  { name: 'Forest', move: 2, cover: 3, color: '#2f6b3a', note: 'cover -3' },
-  { name: 'Ruins', move: 2, cover: 3, color: '#9a8468', note: 'cover -3' },
-  { name: 'Shallows', move: 2, cover: 0, color: '#3d8fb5', note: 'Soak on entry' },
+  { name: 'Forest', move: 2, cover: 3, color: '#2f6b3a', note: 'FULL COVER -3, echoes halved' },
+  { name: 'Ruins', move: 2, cover: 3, color: '#9a8468', note: 'FULL COVER -3, echoes halved' },
+  { name: 'Shallows', move: 2, cover: 0, color: '#3d8fb5', note: 'wet: Burn steams +4, Shock conducts +4, Soak on entry' },
   { name: 'Ember Field', move: 1, cover: 0, color: '#c25e33', note: 'Burn on entry' },
   { name: 'Frost Shelf', move: 2, cover: 0, color: '#a8d4de', note: 'Chill on entry' },
-  { name: 'Bell Stone', move: 1, cover: 0, color: '#b89a2e', note: 'echoes here +3' },
-  { name: 'Hush Tiles', move: 1, cover: 0, color: '#d8d2c2', note: 'no echo fires here' },
+  { name: 'Bell Stone', move: 1, cover: 0, color: '#b89a2e', note: 'echoes landing here +3', echoBonus: 3 },
+  { name: 'Hush Tiles', move: 1, cover: 0, color: '#d8d2c2', note: 'echoes landing here fizzle: 0' },
   { name: 'Mirror Sand', move: 1, cover: 0, color: '#d9bd8a', note: 'echoes reflect east' },
   { name: 'Thorn Patch', move: 2, cover: 0, color: '#4c7d3e', note: 'Bleed on entry' },
-  { name: 'Storm Ridge', move: 2, cover: 0, color: '#71808f', note: 'Shock if echo lands' },
-  { name: 'Old Road', move: 1, cover: 0, color: '#b39b6d', note: 'fast lane' },
+  { name: 'Storm Ridge', move: 2, cover: 0, color: '#71808f', note: 'echoes landing here +2', echoBonus: 2 },
+  { name: 'Old Road', move: 1, cover: 0, color: '#b39b6d', note: 'move +1 from here' },
   { name: 'Sunken Court', move: 2, cover: 2, color: '#5f7d85', note: 'cover -2' },
   { name: 'Echo Well', move: 1, cover: 0, color: '#8b5cc7', note: 'echo delay -1 here' },
   { name: 'Salt Flat', move: 1, cover: 0, color: '#e3d9bd', note: 'Blind at noon' },
   { name: 'Gate Threshold', move: 1, cover: 2, color: '#8a7a5c', note: 'cover -2, hold it' },
-  { name: 'Choir Steps', move: 1, cover: 0, color: '#b98aa5', note: 'echoes harmonise +2' },
+  { name: 'Choir Steps', move: 1, cover: 0, color: '#b98aa5', note: 'echoes landing here +2', echoBonus: 2 },
 ];
 // 36 battles: 6 regions x 6. Bosses sit on their named battles.
 const REGIONS = ['The First Shout', 'Hush Country', 'The Reprise Coast',

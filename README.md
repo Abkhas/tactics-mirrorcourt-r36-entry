@@ -17,8 +17,14 @@ Every decision is priced on the sheet before you confirm:
   friendly-fire HP due; ghost previews on the board, blue safe, red
   friendly-fire, beside the turn-order strip.
 - **Deterministic exact forecast** — exact damage now and exact damage
-  in 2 turns, itemised (base, high ground, flank, echo amplification,
-  cover, combo), KILL or HP-after. No hidden RNG, no hit%.
+  in 2 turns, itemised (base, elevation, flank, echo amplification,
+  wet steam/conduct, cover, combo), KILL or HP-after. No hidden RNG,
+  no hit%.
+- **Terrain prices the echo** — the tile a unit stands on in 2 turns
+  decides what it pays: Forest/Ruins full cover halves an echo (9, not
+  18), wet Shallows steam/conduct +4 (22), a Hush tile fizzles it to 0,
+  Bell Stone rings +3 (21), open ground takes the full 18. Tide skills
+  push foes onto repricing tiles; the log explains every number.
 - **Numbered priced options** — 1 let it fire (kill 2, lose 18 HP),
   2 cancel the echo (pay 9 HP), 3 redirect it (1 relic charge), with
   A/B outcome maths both ways.
