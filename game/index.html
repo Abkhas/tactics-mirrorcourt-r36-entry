@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ORDER ECHO: every command fires again 2 turns later — cancel it for 9 HP or it kills your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains</title>
+<style>
+  html, body { margin: 0; background: #0a1822; height: 100%; }
+  body { display: flex; flex-direction: column; align-items: center;
+         font-family: "Segoe UI", "Noto Sans", sans-serif; color: #cfe8ec; }
+  canvas { width: min(1024px, 100vw); height: auto; display: block;
+           box-shadow: 0 8px 40px rgba(0,0,0,.55); }
+  p { max-width: 1024px; padding: 8px 16px; font-size: 14px; line-height: 1.5; }
+  b { color: #ffd670; }
+</style>
+</head>
+<body>
+<canvas id="cv" width="1024" height="640"></canvas>
+<p><b>ORDER ECHO.</b> One law: every command you give fires again exactly
+<b>2 turns later</b>, free, from wherever the unit then stands, aimed the
+same way. <b>Cancel an echo for 9 HP</b>, redirect it with a relic charge,
+or watch your own fireball land on your own flank. Click a hero, click a
+tile to aim (the forecast reprices exact — order <i>and</i> echo, no hit%),
+<b>Enter</b> gives the order, <b>1/2/3</b> decide the worst pending echo
+(let it fire / cancel 9 HP / redirect), <b>E</b> ends the round (enemy
+intents execute, echoes fire), <b>Q</b> cycles skill, <b>Tab</b> next hero,
+<b>C</b> codex, <b>M</b> campaign ledger, <b>Esc</b> battle.
+36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics,
+24 foes, 18 terrains.</p>
+<script src="src/data.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
