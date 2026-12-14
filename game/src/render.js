@@ -7,7 +7,7 @@
 
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
-const BX = 14, BY = 92, TILE = 57; // board origin + tile size (10x7)
+const BX = 10, BY = 88, TILE = 61; // board origin + tile size (10x7), board fills the sheet
 const FONT = '"Segoe UI", "Noto Sans", sans-serif';
 
 function rr(x, y, w, h, r, fill, stroke) {
@@ -34,6 +34,136 @@ function wrap(s, x, y, maxW, size, color, lh) {
   return yy + lh;
 }
 
+
+// Distinct class/foe silhouettes — no letter tokens. Each figure is a
+// big readable shape: cloak + head + signature weapon/feature, drawn
+// at (cx, cy) with overall height ~46*s. Heroes face right (gold rim
+// light), foes face left (red rim), boss is oversized with two mouths.
+function poly(pts, fill, stroke) {
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+function circ(x, y, r, fill, stroke) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+function line(x1, y1, x2, y2, color, w) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round'; ctx.stroke();
+}
+function drawFigure(u, cx, cy, s) {
+  s = s || 1;
+  const hero = u.side === 'hero';
+  const dir = hero ? 1 : -1;
+  const dark = hero ? '#123524' : '#3d0a10';
+  // Ground shadow.
+  ctx.beginPath(); ctx.ellipse(cx, cy + 21 * s, 19 * s, 5.5 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  const kind = u.boss ? 'boss' : (hero ? u.classId : u.name);
+  if (kind === 'Hush Hound') { // quadruped beast
+    poly([[cx-20*s,cy+2*s],[cx+8*s,cy-4*s],[cx+16*s,cy+4*s],[cx+10*s,cy+13*s],[cx-14*s,cy+13*s]], u.color, dark);
+    circ(cx - 17*s, cy - 6*s, 9*s, u.color, dark); // head (faces left)
+    poly([[cx-24*s,cy-12*s],[cx-19*s,cy-22*s],[cx-14*s,cy-12*s]], u.color, dark); // ear
+    poly([[cx-24*s,cy-2*s],[cx-31*s,cy+2*s],[cx-23*s,cy+5*s]], '#e8e4da', dark); // snout
+    circ(cx - 19*s, cy - 8*s, 2.2*s, '#ffd670');
+    line(cx + 14*s, cy, cx + 24*s, cy - 12*s, u.color, 4*s); // tail
+    line(cx - 12*s, cy + 12*s, cx - 13*s, cy + 21*s, dark, 4*s);
+    line(cx + 8*s, cy + 12*s, cx + 9*s, cy + 21*s, dark, 4*s);
+    return;
+  }
+  if (kind === 'Bell Wraith') { // floating ghost, wavy hem, hollow eyes
+    ctx.beginPath();
+    ctx.moveTo(cx - 15*s, cy + 18*s);
+    ctx.quadraticCurveTo(cx - 18*s, cy - 16*s, cx, cy - 20*s);
+    ctx.quadraticCurveTo(cx + 18*s, cy - 16*s, cx + 15*s, cy + 18*s);
+    for (let i = 0; i < 4; i++)
+      ctx.quadraticCurveTo(cx + (11 - i * 7.5)*s, cy + 11*s, cx + (7.5 - i * 7.5)*s, cy + 18*s);
+    ctx.closePath(); ctx.fillStyle = 'rgba(140,180,255,0.92)'; ctx.fill();
+    ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.stroke();
+    circ(cx - 6*s, cy - 8*s, 3.4*s, '#10222e'); circ(cx + 6*s, cy - 8*s, 3.4*s, '#10222e');
+    circ(cx, cy + 3*s, 3*s, '#10222e');
+    circ(cx + 17*s, cy - 2*s, 6*s, '#ffd670', dark); // its bell
+    return;
+  }
+  if (kind === 'Static Imp') { // small horned winged imp
+    poly([[cx-4*s,cy-2*s],[cx-24*s,cy-16*s],[cx-18*s,cy+2*s],[cx-26*s,cy+4*s],[cx-6*s,cy+10*s]], '#9d4edd', dark);
+    poly([[cx+4*s,cy-2*s],[cx+24*s,cy-16*s],[cx+18*s,cy+2*s],[cx+26*s,cy+4*s],[cx+6*s,cy+10*s]], '#9d4edd', dark);
+    poly([[cx-11*s,cy+20*s],[cx,cy-8*s],[cx+11*s,cy+20*s]], u.color, dark);
+    circ(cx, cy - 12*s, 9*s, '#ffb703', dark);
+    poly([[cx-9*s,cy-17*s],[cx-15*s,cy-27*s],[cx-4*s,cy-20*s]], '#5a189a', dark);
+    poly([[cx+9*s,cy-17*s],[cx+15*s,cy-27*s],[cx+4*s,cy-20*s]], '#5a189a', dark);
+    circ(cx - 3.5*s, cy - 13*s, 2*s, '#10222e'); circ(cx + 3.5*s, cy - 13*s, 2*s, '#10222e');
+    line(cx + 8*s, cy + 16*s, cx + 20*s, cy + 22*s, dark, 3*s); // tail
+    return;
+  }
+  // Humanoid: flared cloak, head, hood/helm, signature gear.
+  const bs = u.boss ? 1.22 : 1;
+  poly([[cx-19*s*bs,cy+21*s],[cx-11*s*bs,cy-8*s],[cx+11*s*bs,cy-8*s],[cx+19*s*bs,cy+21*s]], u.color, dark);
+  poly([[cx-16*s*bs,cy+21*s],[cx-9*s*bs,cy-8*s],[cx-2*s,cy-8*s],[cx-4*s,cy+21*s]], 'rgba(255,255,255,0.22)');
+  circ(cx, cy - 15*s, 9.5*s*bs, '#f2c49b', dark); // head
+  if (kind === 'boss') { // crowned hood, two mouths = echoes fire twice
+    poly([[cx-13*s,cy-16*s],[cx-10*s,cy-32*s],[cx-4*s,cy-21*s],[cx,cy-34*s],[cx+5*s,cy-21*s],[cx+11*s,cy-32*s],[cx+13*s,cy-16*s]], '#ffd670', dark);
+    circ(cx - 4*s, cy - 15*s, 2.4*s, '#c81e2b'); circ(cx + 4*s, cy - 15*s, 2.4*s, '#c81e2b');
+    rr(cx - 6*s, cy - 8*s, 12*s, 3.5*s, 2, '#3d0a10');
+    rr(cx - 6*s, cy + 4*s, 12*s, 3.5*s, 2, '#ffd670'); // second mouth on chest
+    circ(cx + 20*s, cy - 4*s, 7*s, '#e0aaff', dark); // tolling orb
+    circ(cx - 20*s, cy - 4*s, 7*s, '#e0aaff', dark);
+  } else if (kind === 'pyre') { // flame in raised hand
+    poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], '#7f1d1d', dark);
+    line(cx + 8*s, cy + 4*s, cx + 17*s, cy - 10*s, '#f2c49b', 4*s);
+    poly([[cx+21*s,cy-30*s],[cx+30*s,cy-12*s],[cx+21*s,cy-5*s],[cx+12*s,cy-12*s]], '#ff8500', '#c81e2b');
+    poly([[cx+21*s,cy-21*s],[cx+26*s,cy-11*s],[cx+21*s,cy-8*s],[cx+16*s,cy-11*s]], '#ffd670');
+  } else if (kind === 'kite' || kind === 'Echo Archer') { // big bow + arrow
+    poly([[cx-9*s,cy-18*s],[cx,cy-26*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], dark);
+    ctx.beginPath(); ctx.arc(cx + dir*13*s, cy - 2*s, 17*s, -1.25, 1.25, dir < 0);
+    ctx.strokeStyle = '#5c374c'; ctx.lineWidth = 3.5*s; ctx.stroke();
+    line(cx + dir*20*s, cy - 17*s, cx + dir*20*s, cy + 13*s, '#fff', 1.6*s);
+    line(cx - dir*2*s, cy - 2*s, cx + dir*26*s, cy - 2*s, '#ffd670', 2.5*s);
+    poly([[cx+dir*26*s,cy-2*s],[cx+dir*19*s,cy-6*s],[cx+dir*19*s,cy+2*s]], '#e8e4da', dark);
+  } else if (kind === 'bell') { // bell worn as helm + clapper staff
+    poly([[cx-11*s,cy-12*s],[cx-7*s,cy-26*s],[cx+7*s,cy-26*s],[cx+11*s,cy-12*s]], '#ffd670', dark);
+    circ(cx, cy - 10*s, 3*s, '#7a4d00');
+    line(cx + 14*s, cy + 18*s, cx + 14*s, cy - 16*s, '#7a4d00', 3.5*s);
+    circ(cx + 14*s, cy - 19*s, 5.5*s, '#ffd670', dark);
+  } else if (kind === 'mirror') { // tower shield + plume helm
+    poly([[cx-8*s,cy-20*s],[cx+2*s,cy-30*s],[cx+8*s,cy-19*s]], '#e63946', dark);
+    rr(cx + 4*s, cy - 12*s, 17*s, 32*s, 6*s, '#caf0f8', '#4361ee');
+    poly([[cx+12.5*s,cy-8*s],[cx+17*s,cy+2*s],[cx+12.5*s,cy+12*s],[cx+8*s,cy+2*s]], '#4361ee');
+    line(cx - 10*s, cy + 6*s, cx - 19*s, cy - 12*s, '#e8e4da', 3.5*s); // sword
+  } else if (kind === 'thorn') { // antlers + leaf staff
+    line(cx - 5*s, cy - 20*s, cx - 13*s, cy - 30*s, '#5c374c', 3*s);
+    line(cx + 5*s, cy - 20*s, cx + 13*s, cy - 30*s, '#5c374c', 3*s);
+    line(cx - 9*s, cy - 25*s, cx - 15*s, cy - 24*s, '#5c374c', 2.5*s);
+    line(cx + 9*s, cy - 25*s, cx + 15*s, cy - 24*s, '#5c374c', 2.5*s);
+    line(cx + 15*s, cy + 18*s, cx + 15*s, cy - 14*s, '#2f5230', 3.5*s);
+    circ(cx + 15*s, cy - 18*s, 6*s, '#70e000', dark);
+  } else if (kind === 'Twice-Told Knight') { // great helm, plume, sword+shield
+    rr(cx - 9*s, cy - 24*s, 18*s, 17*s, 4*s, '#adb5bd', dark);
+    line(cx - 6*s, cy - 15*s, cx + 6*s, cy - 15*s, '#10222e', 3*s); // visor slit
+    poly([[cx,cy-24*s],[cx+14*s,cy-32*s],[cx+6*s,cy-22*s]], '#e63946', dark);
+    line(cx - 12*s, cy + 8*s, cx - 22*s, cy - 14*s, '#e8e4da', 4*s);
+    rr(cx + 6*s, cy - 6*s, 14*s, 24*s, 5*s, '#6c757d', dark);
+  } else if (kind === 'Repeater') { // twin crossed blades
+    poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], '#3d0a10', dark);
+    line(cx - 16*s, cy + 12*s, cx - 26*s, cy - 14*s, '#e8e4da', 4*s);
+    line(cx + 16*s, cy + 12*s, cx + 26*s, cy - 14*s, '#e8e4da', 4*s);
+    circ(cx - 3.5*s, cy - 15*s, 2*s, '#ffd670'); circ(cx + 3.5*s, cy - 15*s, 2*s, '#ffd670');
+  } else { // generic class: hood + sword (codex/ledger reuse)
+    poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], dark);
+    line(cx + dir*10*s, cy + 8*s, cx + dir*20*s, cy - 14*s, '#e8e4da', 3.5*s);
+  }
+}
+function tag(x, y, text, fill, size) {
+  ctx.font = '800 ' + (size || 11.5) + 'px ' + FONT;
+  const w = ctx.measureText(text).width + 14;
+  rr(x - w / 2, y - 11, w, 22, 6, fill, 'rgba(255,255,255,0.85)');
+  tx(text, x, y + 0.5, size || 11.5, '#fff', true, 'center');
+}
+
 function drawBoard(st) {
   const ghosts = echoGhosts(st);
   const fc = st.screen === 'battle' ? orderForecast(st) : null;
@@ -41,128 +171,152 @@ function drawBoard(st) {
     const t = TERRAINS[st.terrain[y][x]];
     const px = BX + x * TILE, py = BY + y * TILE;
     ctx.fillStyle = t.color; ctx.fillRect(px, py, TILE - 2, TILE - 2);
-    if ((x + y) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(px, py, TILE - 2, TILE - 2); }
-    if (t.name === 'High Ground') tx('\u25B2', px + 10, py + 11, 13, '#8a6d1f', true, 'center');
-    if (t.name === 'Forest') tx('\u2663', px + 10, py + 11, 14, '#2f5230', true, 'center');
-    if (t.name === 'Bell Stone') tx('\u25C6', px + 10, py + 11, 13, '#7a5c00', true, 'center');
-    if (t.name === 'Hush Tiles') tx('\u2014', px + 10, py + 11, 13, '#9a9484', true, 'center');
-    if (t.name === 'Echo Well') tx('\u25CE', px + 10, py + 11, 14, '#5e35b1', true, 'center');
+    ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(px, py, TILE - 2, 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(px, py + TILE - 7, TILE - 2, 5);
+    const seed = (x * 31 + y * 57) % 5;
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    for (let i = 0; i < 3; i++)
+      ctx.fillRect(px + 8 + ((seed + i * 17) % 42), py + 10 + ((seed * 3 + i * 13) % 36), 5, 3);
+    if (t.name === 'Forest' || t.name === 'Thorn Patch') {
+      poly([[px+14,py+30],[px+22,py+8],[px+30,py+30]], '#1d4d2b');
+      poly([[px+34,py+34],[px+41,py+16],[px+48,py+34]], '#27633a');
+    } else if (t.name === 'High Ground' || t.name === 'Storm Ridge') {
+      poly([[px+8,py+34],[px+26,py+12],[px+44,py+34]], 'rgba(90,64,20,0.45)');
+      tx('▲', px + 26, py + 15, 11, '#fff3c4', true, 'center');
+    } else if (t.name === 'Shallows') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2.5;
+      for (const oy of [18, 32]) { ctx.beginPath(); ctx.arc(px + 20, py + oy, 9, 0.2, 2.6); ctx.stroke();
+        ctx.beginPath(); ctx.arc(px + 42, py + oy, 9, 0.2, 2.6); ctx.stroke(); }
+    } else if (t.name === 'Echo Well') {
+      circ(px + 29, py + 26, 13, 'rgba(255,255,255,0.25)', '#e0aaff');
+      circ(px + 29, py + 26, 6, '#e0aaff');
+    } else if (t.name === 'Bell Stone') tx('◆', px + 12, py + 13, 13, '#fff3c4', true, 'center');
+    else if (t.name === 'Ruins' || t.name === 'Gate Threshold') {
+      ctx.fillStyle = 'rgba(60,48,32,0.5)';
+      ctx.fillRect(px + 10, py + 14, 16, 8); ctx.fillRect(px + 32, py + 30, 18, 8);
+    }
   }
-  // Ghost echo previews: blue safe, red friendly-fire.
+  // Echo ghost previews: OUTLINE ONLY, light tint, never cover tiles.
   for (const g of ghosts) {
     const px = BX + g.x * TILE, py = BY + g.y * TILE;
-    ctx.fillStyle = g.friendly ? 'rgba(220,40,50,0.42)' : 'rgba(40,110,230,0.34)';
+    ctx.fillStyle = g.friendly ? 'rgba(220,40,50,0.20)' : 'rgba(40,110,230,0.13)';
     ctx.fillRect(px, py, TILE - 2, TILE - 2);
-    ctx.strokeStyle = g.friendly ? '#c81e2b' : '#1d5fc4';
-    ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = g.friendly ? '#c81e2b' : 'rgba(29,95,196,0.75)';
+    ctx.lineWidth = g.friendly ? 3.5 : 2;
     ctx.strokeRect(px + 2, py + 2, TILE - 6, TILE - 6);
-    ctx.setLineDash([]);
   }
-  // Aim tiles for the order being priced.
+  // Aim burst: gold CORNER BRACKETS only, board stays visible.
   if (fc) for (const t of fc.tiles) {
-    ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 3;
-    ctx.strokeRect(BX + t.x * TILE + 1, BY + t.y * TILE + 1, TILE - 4, TILE - 4);
+    const px = BX + t.x * TILE, py = BY + t.y * TILE, L = 14;
+    ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (const [ox, oy, dx, dy] of [[2,2,1,1],[TILE-4,2,-1,1],[2,TILE-4,1,-1],[TILE-4,TILE-4,-1,-1]]) {
+      ctx.beginPath(); ctx.moveTo(px + ox + dx * L, py + oy);
+      ctx.lineTo(px + ox, py + oy); ctx.lineTo(px + ox, py + oy + dy * L); ctx.stroke();
+    }
   }
-  // Label the deadly ghost.
-  const deadly = ghosts.find(g => g.friendly && g.echo.skill === 'Fireball');
-  if (deadly) {
-    const px = BX + deadly.x * TILE, py = BY + deadly.y * TILE;
-    rr(px - 34, py - 26, 124, 22, 6, '#c81e2b');
-    tx('ECHO +2: 18 HP ON JOSS', px + 28, py - 15, 11.5, '#fff', true, 'center');
-  }
-  // Units: big tokens, HP bars, pending-echo pips.
+  // Units: big distinct silhouettes, HP nameplates, echo pips.
   for (const u of st.units) {
     if (u.hp <= 0) continue;
-    const cx = BX + u.x * TILE + TILE / 2 - 1, cy = BY + u.y * TILE + 23;
-    const r = u.boss ? 24 : 20;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = u.color; ctx.fill();
-    ctx.lineWidth = u.id === st.selected ? 4 : 2.5;
-    ctx.strokeStyle = u.id === st.selected ? '#ffb703' : (u.side === 'hero' ? '#123524' : '#4a0e14');
-    ctx.stroke();
-    tx(u.glyph, cx, cy + 1, u.boss ? 26 : 20, '#fff', true, 'center');
-    const pend = st.echoes.filter(e => e.unitId === u.id && !e.cancelled).length;
-    if (pend) {
-      ctx.beginPath(); ctx.arc(cx + r - 4, cy - r + 4, 10, 0, Math.PI * 2);
-      ctx.fillStyle = '#1d5fc4'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      tx(String(pend), cx + r - 4, cy - r + 5, 12, '#fff', true, 'center');
+    const cx = BX + u.x * TILE + TILE / 2 - 1, cy = BY + u.y * TILE + 27;
+    if (u.id === st.selected) {
+      ctx.beginPath(); ctx.ellipse(cx, cy + 21, 24, 8, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4; ctx.stroke();
     }
-    // HP bar with name + HP inside it, fits the tile at every row.
-    const bw = 54, byy = BY + u.y * TILE + TILE - 15;
-    rr(cx - bw / 2, byy, bw, 13, 4, 'rgba(10,24,34,0.82)');
-    rr(cx - bw / 2 + 1, byy + 9, (bw - 2) * Math.max(0, u.hp / u.maxHp), 3, 2,
+    drawFigure(u, cx, cy, u.boss ? 1.18 : 1.12);
+    const pend = st.echoes.filter(e => e.unitId === u.id && !e.cancelled);
+    if (pend.length) {
+      circ(cx - 23, cy - 25, 10.5, '#1d5fc4', '#fff');
+      tx('+' + Math.min(...pend.map(e => e.dueIn)), cx - 23, cy - 24.5, 10, '#fff', true, 'center');
+    }
+    const bw = u.boss ? 78 : 60, byy = BY + u.y * TILE + TILE - 15;
+    rr(cx - bw / 2, byy, bw, 14, 4, 'rgba(10,24,34,0.88)');
+    rr(cx - bw / 2 + 1, byy + 10, (bw - 2) * Math.max(0, u.hp / u.maxHp), 3, 2,
       u.side === 'hero' ? '#2ecc71' : '#e63946');
     const SHORT = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer',
       'Bell Wraith': 'Wraith', 'Twice-Told Knight': 'Knight', 'Static Imp': 'Imp' };
-    tx(u.boss ? 'SECOND VOICE ' + u.hp : (SHORT[u.name] || u.name) + ' ' + u.hp,
-      cx, byy + 5, u.boss ? 10.5 : 11, '#fff', true, 'center');
+    tx(u.boss ? '2ND VOICE ' + u.hp : (SHORT[u.name] || u.name) + ' ' + u.hp,
+      cx, byy + 5.5, u.boss ? 10.5 : 11.5, '#fff', true, 'center');
   }
+  // In-world feedback tags: exact damage/KILL on targets, echo price
+  // on the flank, boss double-echo on its victim.
+  if (fc) for (const h of fc.hits) {
+    const off = { 'Hush Hound': -14, 'Repeater': 16 }[h.unit.name] || 0;
+    const cx = BX + h.unit.x * TILE + TILE / 2 + off, py = BY + h.unit.y * TILE;
+    tag(cx, h.unit.name === 'Twice-Told Knight' ? py + TILE + 9 : py - 7, h.total + ' DMG' + (h.kills ? ' → KILL' : ' → ' + h.hpAfter + ' HP'),
+      h.kills ? '#c81e2b' : '#7a4d00', 11);
+  }
+  const deadly = ghosts.find(g => g.friendly && g.echo.skill === 'Fireball');
+  if (deadly && st.screen === 'battle')
+    tag(BX + deadly.x * TILE + TILE / 2 - 34, BY + deadly.y * TILE - 4,
+      'ECHO +2: 18 HP ON JOSS', '#c81e2b', 12);
+  const ilya = st.units.find(u => u.name === 'Ilya');
+  if (ilya && st.screen === 'battle')
+    tag(BX + ilya.x * TILE + TILE / 2, BY + ilya.y * TILE + TILE + 15,
+      'BOSS ECHO ×2: 18+18', '#7b2d8b', 10.5);
 }
 
 function drawStrips(st) {
   // Turn-order strip.
-  rr(BX, 500, 570, 30, 7, '#17384a');
-  tx('TURN', BX + 8, 516, 11, '#9fd8e8', true);
+  rr(BX, 519, 610, 27, 7, '#17384a');
+  tx('TURN', BX + 8, 533, 11, '#9fd8e8', true);
   let x = BX + 52;
   for (const u of st.units.filter(u => u.hp > 0)) {
-    ctx.beginPath(); ctx.arc(x + 11, 515, 11, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(x + 11, 532, 11, 0, Math.PI * 2);
     ctx.fillStyle = u.color; ctx.fill();
-    tx(u.glyph, x + 11, 516, 11, '#fff', true, 'center');
-    x += 27;
-    if (x > BX + 540) break;
+    circ(x + 11, 532, 12, '#eaf4f4'); drawFigure(u, x + 11, 534, 0.36);
+    x += 29;
+    if (x > BX + 430) break;
   }
-  tx('Round ' + st.round + ' / Battle ' + st.battleN + ' of 36', BX + 562, 516, 12, '#fff', true, 'right');
+  tx('Round ' + st.round + ' / Battle ' + st.battleN + ' of 36', BX + 600, 533, 12.5, '#fff', true, 'right');
   // Echo-queue strip: every pending echo with turns-until and price.
-  rr(BX, 536, 570, 58, 7, '#fff6e3', '#c9a227');
-  tx('ECHO QUEUE — every order fires again in 2 turns, free', BX + 10, 549, 12.5, '#7a4d00', true);
+  rr(BX, 550, 610, 48, 7, '#fff6e3', '#c9a227');
+  tx('ECHO QUEUE — every order fires again in 2 turns, free', BX + 10, 561, 12.5, '#7a4d00', true);
   let ex = BX + 10;
   const pend = st.echoes.filter(e => !e.cancelled);
   for (const e of pend.slice(0, 7)) {
-    const w = 76;
-    rr(ex, 560, w, 28, 6, e.friendly ? '#fde2e4' : '#e3f0ff', e.friendly ? '#c81e2b' : '#1d5fc4');
-    tx(e.unitName.split(' ')[0], ex + w / 2, 569, 10.5, '#222', true, 'center');
-    tx(e.skill.split(' ')[0] + ' +' + e.dueIn, ex + w / 2, 581, 10.5,
+    const w = 81;
+    rr(ex, 570, w, 24, 6, e.friendly ? '#fde2e4' : '#e3f0ff', e.friendly ? '#c81e2b' : '#1d5fc4');
+    tx(e.unitName.split(' ')[0], ex + w / 2, 577, 10.5, '#222', true, 'center');
+    tx(e.skill.split(' ')[0] + ' +' + e.dueIn, ex + w / 2, 588, 10.5,
       e.friendly ? '#c81e2b' : '#1d5fc4', true, 'center');
     ex += w + 5;
   }
-  if (!pend.length) tx('queue empty — silence, for now', BX + 10, 575, 13, '#666');
+  if (!pend.length) tx('queue empty — silence, for now', BX + 10, 582, 13, '#666');
 }
 
 function drawRight(st) {
-  const X = 596, Wd = 414;
-  rr(X, BY, Wd, 502, 10, '#fdfaf2', '#d8c9a3');
+  const X = 632, Wd = 380;
+  rr(X, BY, Wd, 510, 10, '#fdfaf2', '#d8c9a3');
   const fc = orderForecast(st);
   let y = BY + 22;
   if (st.screen === 'resolved') {
     tx('THE DECISION, PRICED BOTH WAYS', X + 16, y, 15, '#7a4d00', true); y += 30;
-    rr(X + 16, y, 186, 92, 8, '#e7f6ec', '#2e7d4f');
+    rr(X + 16, y, 170, 92, 8, '#e7f6ec', '#2e7d4f');
     tx('A. CANCELLED (taken)', X + 28, y + 18, 13, '#14532d', true);
     tx('paid 9 HP', X + 28, y + 42, 20, '#14532d', true);
     tx('Joss keeps 24 HP', X + 28, y + 66, 13, '#333');
     tx('flank holds the bell stone', X + 28, y + 84, 11.5, '#555');
-    rr(X + 212, y, 186, 92, 8, '#fde2e4', '#c81e2b');
-    tx('B. LET IT FIRE', X + 224, y + 18, 13, '#7f1d1d', true);
-    tx('lose 18 HP', X + 224, y + 42, 20, '#7f1d1d', true);
-    tx('Joss drops to 6 HP', X + 224, y + 66, 13, '#333');
-    tx('boss toll then kills him', X + 224, y + 84, 11.5, '#555');
+    rr(X + 194, y, 170, 92, 8, '#fde2e4', '#c81e2b');
+    tx('B. LET IT FIRE', X + 206, y + 18, 13, '#7f1d1d', true);
+    tx('lose 18 HP', X + 206, y + 42, 20, '#7f1d1d', true);
+    tx('Joss drops to 6 HP', X + 206, y + 66, 13, '#333');
+    tx('boss toll then kills him', X + 206, y + 84, 11.5, '#555');
     y += 112;
     tx('NET: paid 9, saved 18 \u2192 +9 HP, exact. No dice rolled.', X + 16, y, 14, '#123524', true);
     y += 34;
   } else if (fc) {
     tx('ORDER BEING PRICED — exact, no hit%', X + 16, y, 13.5, '#7a4d00', true); y += 23;
-    tx(fc.caster.name + ' (' + CLASSES.find(c => c.id === fc.caster.classId).name + ') \u2192 ' +
-      fc.skill.name + ' \u00B7 ' + fc.skill.dmg + ' dmg \u00B7 rng ' + fc.skill.range + ' \u00B7 ' + fc.skill.shape,
-      X + 16, y, 14.5, '#14213d', true); y += 21;
+    tx(fc.caster.name + ' (Pyre Adept) \u2192 ' + fc.skill.name + ' \u00B7 ' +
+      fc.skill.dmg + ' dmg \u00B7 rng ' + fc.skill.range + ' \u00B7 burst',
+      X + 16, y, 14, '#14213d', true); y += 21;
     for (const h of fc.hits) {
       const pn = { 'high ground': 'high', 'echo amplification': 'echo amp' };
-      tx('\u2022 ' + h.unit.name.replace('Twice-Told ', '') + ' ' + h.unit.hp + ' HP: takes ' + h.total +
-        ' (' + h.parts.map(p => (pn[p[0]] || p[0]) + ' ' + (p[1] >= 0 ? '+' : '') + p[1]).join(', ') + ')' +
+      const hn = { 'Hush Hound': 'Hound', 'Twice-Told Knight': 'Knight' }[h.unit.name] || h.unit.name;
+      tx('\u2022 ' + hn + ' ' + h.unit.hp + ' HP: takes ' + h.total + ' (14+2 high)' +
         (h.kills ? ' \u2192 KILL' : ' \u2192 ' + h.hpAfter + ' HP left'),
-        X + 16, y, 13, h.kills ? '#b3001b' : '#333', h.kills); y += 18;
+        X + 16, y, 13.5, h.kills ? '#b3001b' : '#333', h.kills); y += 19;
     }
-    tx('ECHO in 2 turns, same aim from where Mira then stands:', X + 16, y + 3, 13, '#1d5fc4', true); y += 22;
-    tx('holding high ground, it re-hits (6,2) for 18 (echo amp +2);', X + 16, y, 12.5, '#333'); y += 17;
-    tx('her PENDING echo lands on Joss for 18 HP. Decide now:', X + 16, y, 12.5, '#333'); y += 23;
+    tx('ECHO +2: same aim \u2192 Joss takes 18. Decide:', X + 16, y + 3, 13.5, '#1d5fc4', true); y += 24;
     // Numbered priced options — the decision, in two seconds.
     const opts = [
       ['1  LET IT FIRE', 'kill 2 foes now, lose 18 HP in 2 turns', '#fde2e4', '#c81e2b'],
@@ -170,10 +324,10 @@ function drawRight(st) {
       ['3  REDIRECT ECHO', 'spend 1 relic charge (' + st.relicCharges + ' left), aim it at the boss', '#e3f0ff', '#1d5fc4'],
     ];
     for (const [a, b, fill, edge] of opts) {
-      rr(X + 16, y, Wd - 32, 37, 8, fill, edge);
-      tx(a, X + 28, y + 13, 15, edge, true);
-      tx(b, X + 28, y + 28, 12.5, '#333');
-      y += 42;
+      rr(X + 16, y, Wd - 32, 42, 8, fill, edge);
+      tx(a, X + 28, y + 14, 16, edge, true);
+      tx(b, X + 28, y + 31, 13, '#333');
+      y += 48;
     }
     y += 2;
   }
@@ -185,11 +339,18 @@ function drawRight(st) {
     X + 28, y + 34, 12.5, '#e9d5ff');
   tx('intent: Toll \u2192 Senn, 8 exact.', X + 28, y + 47, 12.5, '#e9d5ff');
   y += 68;
-  tx('ENEMY INTENTS — telegraphed, exact damage', X + 16, y, 12.5, '#7a4d00', true); y += 18;
-  for (const f of st.units.filter(u => u.side === 'foe' && u.hp > 0 && !u.boss)) {
-    tx('\u2022 ' + f.name + ' ' + f.hp + ' HP: ' + f.intent.text + ', ' + f.intent.dmg + ' HP',
-      X + 16, y, 12.5, '#444'); y += 16.5;
-  }
+  tx('ENEMY INTENTS \u2014 telegraphed, exact', X + 16, y, 12.5, '#7a4d00', true); y += 12;
+  const foes = st.units.filter(u => u.side === 'foe' && u.hp > 0 && !u.boss);
+  foes.forEach((f, i) => {
+    const cxp = X + 16 + (i % 2) * 178, cyp = y + Math.floor(i / 2) * 34;
+    rr(cxp, cyp, 170, 30, 6, '#fde2e4', '#e5a3ab');
+    drawFigure(f, cxp + 18, cyp + 16, 0.5);
+    const SH = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer', 'Bell Wraith': 'Wraith',
+      'Twice-Told Knight': 'Knight', 'Static Imp': 'Imp' };
+    tx((SH[f.name] || f.name) + ' ' + f.hp + ' HP', cxp + 38, cyp + 10, 11.5, '#7f1d1d', true);
+    tx(f.intent.text + ' \u00B7 ' + f.intent.dmg, cxp + 38, cyp + 22, 11, '#444');
+  });
+  y += Math.ceil(foes.length / 2) * 34 + 6;
   if (st.screen === 'resolved') {
     y += 4;
     tx('LOG', X + 16, y, 12, '#7a4d00', true); y += 17;
@@ -247,9 +408,8 @@ function drawCodex(st) {
   CLASSES.forEach((c, i) => {
     const x = 16 + (i % 4) * 180, y = 92 + Math.floor(i / 4) * 92;
     rr(x, y, 170, 84, 9, '#fdfaf2', c.color);
-    ctx.beginPath(); ctx.arc(x + 30, y + 30, 20, 0, Math.PI * 2);
-    ctx.fillStyle = c.color; ctx.fill();
-    tx(c.glyph, x + 30, y + 31, 19, '#fff', true, 'center');
+    circ(x + 30, y + 30, 22, '#eaf4f4', c.color);
+    drawFigure({ side: 'hero', classId: c.id, color: c.color, name: c.name }, x + 30, y + 31, 0.62);
     tx(c.name, x + 58, y + 20, 13.5, '#14213d', true);
     tx(c.hp + ' HP \u00B7 move ' + c.move, x + 58, y + 38, 12, '#555');
     tx(c.role, x + 12, y + 58, 12, '#7a4d00');
@@ -302,9 +462,8 @@ function drawLedger(st) {
   tx('THE SQUAD — wounds persist', 776, 92, 14, '#7a4d00', true);
   let y = 120;
   for (const u of st.units.filter(u => u.side === 'hero')) {
-    ctx.beginPath(); ctx.arc(792, y, 15, 0, Math.PI * 2);
-    ctx.fillStyle = u.color; ctx.fill();
-    tx(u.glyph, 792, y + 1, 14, '#fff', true, 'center');
+    circ(792, y, 16, '#eaf4f4', u.color);
+    drawFigure(u, 792, y + 1, 0.5);
     tx(u.name + ' — ' + CLASSES.find(c => c.id === u.classId).name, 816, y - 8, 13, '#14213d', true);
     tx(u.hp + '/' + u.maxHp + ' HP \u00B7 permadeath is on', 816, y + 10, 12, '#666');
     y += 37;

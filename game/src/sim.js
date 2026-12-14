@@ -77,9 +77,12 @@ function coverState() {
     ['Twice-Told Knight', 7, 3, 26, 'strike \u2192 Ilya', 7, knt.id],
     ['Static Imp', 5, 6, 14, 'hex \u2192 Wren', 5, dru.id],
   ];
+  const foeColors = { 'Repeater': '#d62839', 'Echo Archer': '#7b2d8b',
+    'Hush Hound': '#5c374c', 'Bell Wraith': '#4361ee',
+    'Twice-Told Knight': '#343a40', 'Static Imp': '#f77f00' };
   for (const [name, x, y, hp, text, dmg, tid] of foeDefs) {
     const f = unit(name, 'foe', 'shade', x, y, hp, hp + 8);
-    f.glyph = name[0]; f.color = '#b23a48';
+    f.glyph = name[0]; f.color = foeColors[name] || '#b23a48';
     f.intent = { text, dmg, targetId: tid };
     st.units.push(f);
   }
