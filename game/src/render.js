@@ -1,4 +1,6 @@
-// ORDER ECHO r15 rendering (chain-forecast swap). Board 720x594 =
+// ORDER ECHO r16 rendering (C4 leap on r15: saturated bright board,
+// big-eyed creature silhouettes, thin overlays; chain forecast kept
+// verbatim). Board 720x594 =
 // 65% of the 1024x640 sheet, nameplates only, no tags on tiles, one
 // side panel at large type: itemised NO-MISS forecast with the combo
 // formula, terrain prices, numbered priced outs, then the CHAIN
@@ -54,12 +56,12 @@ function poly(pts, fill, stroke) {
   pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
   ctx.closePath();
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.8; ctx.stroke(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3.6; ctx.stroke(); }
 }
 function circ(x, y, r, fill, stroke) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2.8; ctx.stroke(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3.6; ctx.stroke(); }
 }
 function line(x1, y1, x2, y2, color, w) {
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
@@ -79,8 +81,13 @@ function drawFigure(u, cx, cy, s) {
     circ(cx - 17*s, cy - 6*s, 9*s, u.color, dark); // head (faces left)
     poly([[cx-24*s,cy-12*s],[cx-19*s,cy-22*s],[cx-14*s,cy-12*s]], u.color, dark); // ear
     poly([[cx-24*s,cy-2*s],[cx-31*s,cy+2*s],[cx-23*s,cy+5*s]], '#e8e4da', dark); // snout
-    circ(cx - 19*s, cy - 8*s, 2.2*s, '#ffd670');
-    line(cx + 14*s, cy, cx + 24*s, cy - 12*s, u.color, 4*s); // tail
+    circ(cx - 20*s, cy - 9*s, 4.6*s, '#ffffff', dark); // big googly eye
+    circ(cx - 21*s, cy - 9*s, 2.3*s, '#10222e');
+    circ(cx - 21.8*s, cy - 10*s, 0.9*s, '#ffffff');
+    poly([[cx-27*s,cy+4*s],[cx-24*s,cy+8*s],[cx-21*s,cy+4*s]], '#ffffff', dark); // fang
+    circ(cx - 2*s, cy + 4*s, 3.4*s, 'rgba(255,255,255,0.35)'); // stone spots
+    circ(cx + 7*s, cy + 8*s, 2.6*s, 'rgba(255,255,255,0.35)');
+    line(cx + 14*s, cy, cx + 25*s, cy - 14*s, u.color, 5*s); // tail
     line(cx - 12*s, cy + 12*s, cx - 13*s, cy + 21*s, dark, 4*s);
     line(cx + 8*s, cy + 12*s, cx + 9*s, cy + 21*s, dark, 4*s);
     return;
@@ -94,9 +101,13 @@ function drawFigure(u, cx, cy, s) {
       ctx.quadraticCurveTo(cx + (11 - i * 7.5)*s, cy + 11*s, cx + (7.5 - i * 7.5)*s, cy + 18*s);
     ctx.closePath(); ctx.fillStyle = 'rgba(140,180,255,0.92)'; ctx.fill();
     ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.stroke();
-    circ(cx - 6*s, cy - 8*s, 3.4*s, '#10222e'); circ(cx + 6*s, cy - 8*s, 3.4*s, '#10222e');
-    circ(cx, cy + 3*s, 3*s, '#10222e');
-    circ(cx + 17*s, cy - 2*s, 6*s, '#ffd670', dark); // its bell
+    circ(cx - 6.5*s, cy - 8*s, 4.8*s, '#ffffff', dark); // googly eyes
+    circ(cx + 6.5*s, cy - 8*s, 4.8*s, '#ffffff', dark);
+    circ(cx - 7.5*s, cy - 8*s, 2.4*s, '#10222e'); circ(cx + 5.5*s, cy - 8*s, 2.4*s, '#10222e');
+    circ(cx, cy + 4*s, 3.6*s, '#10222e'); // hollow mouth
+    circ(cx - 9*s, cy + 1*s, 3*s, 'rgba(255,143,171,0.8)'); // cheeks
+    circ(cx + 9*s, cy + 1*s, 3*s, 'rgba(255,143,171,0.8)');
+    circ(cx + 18*s, cy - 2*s, 7*s, '#ffd670', dark); // its bell
     return;
   }
   if (kind === 'Static Imp') { // small horned winged imp
@@ -106,18 +117,44 @@ function drawFigure(u, cx, cy, s) {
     circ(cx, cy - 12*s, 9*s, '#ffb703', dark);
     poly([[cx-9*s,cy-17*s],[cx-15*s,cy-27*s],[cx-4*s,cy-20*s]], '#5a189a', dark);
     poly([[cx+9*s,cy-17*s],[cx+15*s,cy-27*s],[cx+4*s,cy-20*s]], '#5a189a', dark);
-    circ(cx - 3.5*s, cy - 13*s, 2*s, '#10222e'); circ(cx + 3.5*s, cy - 13*s, 2*s, '#10222e');
+    circ(cx - 4*s, cy - 13*s, 3.6*s, '#ffffff', dark); // googly eyes
+    circ(cx + 4*s, cy - 13*s, 3.6*s, '#ffffff', dark);
+    circ(cx - 4.5*s, cy - 13*s, 1.9*s, '#10222e'); circ(cx + 3.5*s, cy - 13*s, 1.9*s, '#10222e');
+    poly([[cx-3*s,cy-6*s],[cx,cy-2*s],[cx+3*s,cy-6*s]], '#ffffff', dark); // fang grin
     line(cx + 8*s, cy + 16*s, cx + 20*s, cy + 22*s, dark, 3*s); // tail
     return;
   }
-  // Humanoid: flared cloak, head, hood/helm, signature gear.
+  // Humanoid creature: wide bell cloak, pale belly, stubby arms,
+  // boots, big head with googly eyes — a character, not a token.
   const bs = u.boss ? 1.38 : 1;
-  poly([[cx-19*s*bs,cy+21*s],[cx-11*s*bs,cy-8*s],[cx+11*s*bs,cy-8*s],[cx+19*s*bs,cy+21*s]], u.color, dark);
-  poly([[cx-16*s*bs,cy+21*s],[cx-9*s*bs,cy-8*s],[cx-2*s,cy-8*s],[cx-4*s,cy+21*s]], 'rgba(255,255,255,0.22)');
-  circ(cx, cy - 15*s, 9.5*s*bs, '#f2c49b', dark); // head
+  // Arms behind the cloak, hands out.
+  line(cx - 13*s*bs, cy + 2*s, cx - 22*s*bs, cy + 12*s, u.color, 7*s);
+  line(cx + 13*s*bs, cy + 2*s, cx + 22*s*bs, cy + 12*s, u.color, 7*s);
+  circ(cx - 22*s*bs, cy + 13*s, 4*s, '#f2c49b', dark);
+  circ(cx + 22*s*bs, cy + 13*s, 4*s, '#f2c49b', dark);
+  poly([[cx-21*s*bs,cy+21*s],[cx-15*s*bs,cy-6*s],[cx-7*s*bs,cy-11*s],
+        [cx+7*s*bs,cy-11*s],[cx+15*s*bs,cy-6*s],[cx+21*s*bs,cy+21*s]], u.color, dark);
+  // Pale belly panel + belt, so the body reads round, not flat.
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 10*s, 9.5*s*bs, 10.5*s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,248,230,0.88)'; ctx.fill();
+  ctx.strokeStyle = dark; ctx.lineWidth = 2.4; ctx.stroke();
+  line(cx - 15*s*bs, cy + 1*s, cx + 15*s*bs, cy + 1*s, dark, 3.2*s); // belt
+  circ(cx, cy + 1*s, 3.2*s, '#ffd670', dark); // buckle
+  // Boots poking out under the hem.
+  rr(cx - 15*s*bs, cy + 19*s, 11*s, 5.5*s, 2.5*s, dark);
+  rr(cx + 4*s*bs, cy + 19*s, 11*s, 5.5*s, 2.5*s, dark);
+  // Shoulder pads.
+  circ(cx - 14*s*bs, cy - 5*s, 6*s, u.color, dark);
+  circ(cx + 14*s*bs, cy - 5*s, 6*s, u.color, dark);
+  circ(cx, cy - 16*s, 10.5*s*bs, '#f2c49b', dark); // big head
+  // Googly eyes are drawn after the kind gear below, so hoods and
+  // helms never swallow the face.
   if (kind === 'boss') { // crowned hood, two mouths = echoes fire twice
     poly([[cx-13*s,cy-16*s],[cx-10*s,cy-32*s],[cx-4*s,cy-21*s],[cx,cy-34*s],[cx+5*s,cy-21*s],[cx+11*s,cy-32*s],[cx+13*s,cy-16*s]], '#ffd670', dark);
-    circ(cx - 4*s, cy - 15*s, 2.4*s, '#c81e2b'); circ(cx + 4*s, cy - 15*s, 2.4*s, '#c81e2b');
+    circ(cx - 4.5*s, cy - 15*s, 4*s, '#ffffff', dark); // boss googly eyes, red pupils
+    circ(cx + 4.5*s, cy - 15*s, 4*s, '#ffffff', dark);
+    circ(cx - 4.5*s, cy - 15*s, 2.2*s, '#c81e2b'); circ(cx + 4.5*s, cy - 15*s, 2.2*s, '#c81e2b');
     rr(cx - 6*s, cy - 8*s, 12*s, 3.5*s, 2, '#3d0a10');
     rr(cx - 6*s, cy + 4*s, 12*s, 3.5*s, 2, '#ffd670'); // second mouth on chest
     circ(cx + 24*s, cy - 6*s, 9*s, '#e0aaff', dark); // tolling orb
@@ -136,8 +173,8 @@ function drawFigure(u, cx, cy, s) {
     line(cx - dir*2*s, cy - 2*s, cx + dir*26*s, cy - 2*s, '#ffd670', 2.5*s);
     poly([[cx+dir*26*s,cy-2*s],[cx+dir*19*s,cy-6*s],[cx+dir*19*s,cy+2*s]], '#e8e4da', dark);
   } else if (kind === 'bell') { // bell worn as helm + clapper staff
-    poly([[cx-11*s,cy-12*s],[cx-7*s,cy-26*s],[cx+7*s,cy-26*s],[cx+11*s,cy-12*s]], '#ffd670', dark);
-    circ(cx, cy - 10*s, 3*s, '#7a4d00');
+    poly([[cx-11*s,cy-16*s],[cx-7*s,cy-29*s],[cx+7*s,cy-29*s],[cx+11*s,cy-16*s]], '#ffd670', dark);
+    circ(cx, cy - 14*s, 3*s, '#7a4d00');
     line(cx + 14*s, cy + 18*s, cx + 14*s, cy - 16*s, '#7a4d00', 3.5*s);
     circ(cx + 14*s, cy - 19*s, 5.5*s, '#ffd670', dark);
   } else if (kind === 'mirror') { // tower shield + plume helm
@@ -166,6 +203,16 @@ function drawFigure(u, cx, cy, s) {
   } else { // generic class: hood + sword (codex/ledger reuse)
     poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], dark);
     line(cx + dir*10*s, cy + 8*s, cx + dir*20*s, cy - 14*s, '#e8e4da', 3.5*s);
+  }
+  // Googly eyes + cheeks last, over every hood/helm (boss drew its
+  // own red pair; the knight's visor slit and repeater's glow stay).
+  if (kind !== 'boss' && kind !== 'Twice-Told Knight' && kind !== 'Repeater') {
+    circ(cx - 4.2*s, cy - 13.5*s, 3.6*s, '#ffffff', dark);
+    circ(cx + 4.2*s, cy - 13.5*s, 3.6*s, '#ffffff', dark);
+    circ(cx - 4.2*s + dir*1.2*s, cy - 13.5*s, 1.9*s, '#10222e');
+    circ(cx + 4.2*s + dir*1.2*s, cy - 13.5*s, 1.9*s, '#10222e');
+    circ(cx - 8.2*s, cy - 9*s, 2.4*s, 'rgba(255,120,130,0.75)');
+    circ(cx + 8.2*s, cy - 9*s, 2.4*s, 'rgba(255,120,130,0.75)');
   }
 }
 
@@ -224,7 +271,7 @@ function drawBackdrop(st) {
   // distant echo-bell towers in fog, floating echo rings (orders not
   // yet fired) over the table. Calm sky above the blocks, no text.
   const g = ctx.createLinearGradient(0, BOARD.y, 0, BOARD.y + BOARD.h);
-  g.addColorStop(0, '#1a4658'); g.addColorStop(0.5, '#123543'); g.addColorStop(1, '#0a222e');
+  g.addColorStop(0, '#2e7d96'); g.addColorStop(0.5, '#1b5568'); g.addColorStop(1, '#0e3547');
   rr(BOARD.x, BOARD.y, BOARD.w, BOARD.h, 12, g);
   ctx.save();
   ctx.beginPath(); ctx.roundRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h, 12); ctx.clip();
@@ -250,13 +297,15 @@ function drawTile(st, x, y) {
   const t = TERRAINS[st.terrain[y][x]];
   const [bx, by] = tileTop(st, x, y);
   const d = tileDepth(t);
-  const top = mix(t.color, '#d6cbae', t.name === 'Shallows' ? 0.30 : ((x + y) % 2 ? 0.66 : 0.58));
+  // Saturated terrain, barely lightened: meadow stays green, shallows
+  // stay blue, forest stays deep — a bright readable grid, not pastel.
+  const top = mix(t.color, '#f4ecd2', t.name === 'Shallows' ? 0.10 : ((x + y) % 2 ? 0.34 : 0.24));
   // Front + side faces of the extruded block, then the top.
   poly([[bx, by + P], [bx + P, by + P], [bx + P, by + P + d], [bx, by + P + d]],
-    shade(top, 0.58));
+    shade(top, 0.62));
   poly([[bx + P + SHEAR, by], [bx + P, by + P], [bx + P, by + P + d], [bx + P + SHEAR, by + d]],
-    shade(top, 0.74));
-  blockTop(bx, by, 0, top, 'rgba(16,34,46,0.55)', 2);
+    shade(top, 0.80));
+  blockTop(bx, by, 0, top, 'rgba(8,28,24,0.70)', 2.2);
   // Bevel highlight along the back edge.
   line(bx + 11, by + 2.5, bx + P + SHEAR - 2, by + 2.5, 'rgba(255,255,255,0.30)', 2.5);
   const cx = bx + 36, cy = by + 34;
@@ -266,9 +315,9 @@ function drawTile(st, x, y) {
     for (const [ox, oy, s] of [[-16, 12, 1], [14, 6, 0.85], [-2, 18, 0.7]]) {
       line(cx + ox, cy + oy, cx + ox, cy + oy - 8 * s, '#4a3220', 4);
       poly([[cx + ox - 11 * s, cy + oy - 6 * s], [cx + ox, cy + oy - 30 * s],
-            [cx + ox + 11 * s, cy + oy - 6 * s]], '#1d4d2b');
+            [cx + ox + 11 * s, cy + oy - 6 * s]], '#14532d');
       poly([[cx + ox - 8 * s, cy + oy - 16 * s], [cx + ox, cy + oy - 35 * s],
-            [cx + ox + 8 * s, cy + oy - 16 * s]], '#2c7040');
+            [cx + ox + 8 * s, cy + oy - 16 * s]], '#22a355');
     }
   } else if (t.name === 'Ruins' || t.name === 'Gate Threshold') {
     poly([[cx - 20, cy + 12], [cx - 20, cy - 8], [cx - 6, cy - 8], [cx - 6, cy + 12]], '#8a7a5c');
@@ -314,14 +363,41 @@ function drawBoard(st) {
   for (const g of ghosts) {
     const [bx, by] = tileTop(st, g.x, g.y);
     if (g.friendly)
-      blockTop(bx, by, 3, 'rgba(220,40,50,0.30)', '#ff4757', 5, [10, 6]);
+      blockTop(bx, by, 3, 'rgba(220,40,50,0.14)', '#ff4757', 5, [10, 6]);
     else
-      blockTop(bx, by, 3, 'rgba(40,110,230,0.16)', 'rgba(120,190,255,0.9)', 2.4);
+      blockTop(bx, by, 4, 'rgba(40,110,230,0.05)', 'rgba(160,215,255,0.75)', 2);
   }
   // Aim burst: gold outlines on the blocks the order hits now.
   if (fc) for (const t of fc.tiles) {
     const [bx, by] = tileTop(st, t.x, t.y);
-    blockTop(bx, by, 7, null, '#ffb703', 4);
+    blockTop(bx, by, 9, null, '#ffb703', 3.2);
+  }
+  // Figures stand on block tops, front rows overlapping back rows.
+  const plates = [];
+  const units = st.units.filter(u => u.hp > 0)
+    .sort((a, b) => a.y - b.y);
+  for (const u of units) {
+    const [bx, by] = tileTop(st, u.x, u.y);
+    const cx = bx + 36, feet = by + 59;
+    const s = u.boss ? 2.30 : 1.86; // big creature silhouettes, boss dominant
+    const cy = feet - 21 * s;
+    ctx.beginPath(); ctx.ellipse(cx, feet + 2, u.boss ? 40 : 29, u.boss ? 12 : 9, 0, 0, Math.PI * 2);
+    ctx.fillStyle = u.boss ? 'rgba(155,60,200,0.30)' : u.side === 'hero' ? 'rgba(46,204,113,0.30)' : 'rgba(230,57,70,0.30)';
+    ctx.fill();
+    ctx.strokeStyle = u.boss ? '#e0aaff' : u.side === 'hero' ? '#7bf0a8' : '#ff8fa0';
+    ctx.lineWidth = u.boss ? 4 : 3; ctx.stroke();
+    if (u.id === st.selected) {
+      ctx.beginPath(); ctx.ellipse(cx, feet + 2, 32, 10.5, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4.5; ctx.stroke();
+    }
+    drawFigure(u, cx, cy, s);
+    // Nameplate only — name + HP, HP bar under it. Nothing else is
+    // written on the board; every price lives once in the panel.
+    const bw = u.boss ? 112 : 80, byy = feet + 6;
+    const plateX = cx + ({ 'Echo Archer': 6, 'Bell Wraith': 16,
+      'Repeater': -18, 'Hush Hound': -14 }[u.name] || 0);
+    const plateY = byy + ({ 'Echo Archer': -10, 'Bell Wraith': 8 }[u.name] || 0);
+    plates.push({ u, bw, plateX, plateY });
   }
   // CHAIN FORECAST made visible: one dashed conduct link from the
   // echo landing (Joss) through wet ground to the Archer, then the
@@ -347,37 +423,16 @@ function drawBoard(st) {
     ctx.strokeStyle = 'rgba(8,145,178,0.95)'; ctx.lineWidth = 3.5;
     ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
   }
-  // Figures stand on block tops, front rows overlapping back rows.
-  const units = st.units.filter(u => u.hp > 0)
-    .sort((a, b) => a.y - b.y);
-  for (const u of units) {
-    const [bx, by] = tileTop(st, u.x, u.y);
-    const cx = bx + 36, feet = by + 59;
-    const s = u.boss ? 2.08 : 1.66; // chunky silhouettes, boss dominant
-    const cy = feet - 21 * s;
-    ctx.beginPath(); ctx.ellipse(cx, feet + 2, u.boss ? 40 : 29, u.boss ? 12 : 9, 0, 0, Math.PI * 2);
-    ctx.fillStyle = u.boss ? 'rgba(155,60,200,0.45)' : u.side === 'hero' ? 'rgba(46,204,113,0.45)' : 'rgba(230,57,70,0.45)';
-    ctx.fill();
-    ctx.strokeStyle = u.boss ? '#e0aaff' : u.side === 'hero' ? '#7bf0a8' : '#ff8fa0';
-    ctx.lineWidth = u.boss ? 4 : 3; ctx.stroke();
-    if (u.id === st.selected) {
-      ctx.beginPath(); ctx.ellipse(cx, feet + 2, 32, 10.5, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4.5; ctx.stroke();
-    }
-    drawFigure(u, cx, cy, s);
-    // Nameplate only — name + HP, HP bar under it. Nothing else is
-    // written on the board; every price lives once in the panel.
-    const bw = u.boss ? 112 : 80, byy = feet + 6;
-    const plateX = cx + ({ 'Echo Archer': 6, 'Bell Wraith': 16,
-      'Repeater': -18, 'Hush Hound': -14 }[u.name] || 0);
-    const plateY = byy + ({ 'Echo Archer': -10, 'Bell Wraith': 8 }[u.name] || 0);
-    rr(plateX - bw / 2, plateY, bw, 20, 6, 'rgba(8,20,30,0.94)', 'rgba(255,255,255,0.55)');
+  // Nameplates last, on top of every figure: big silhouettes must
+  // never swallow a plate. Name + HP + bar, nothing else on tiles.
+  for (const { u, bw, plateX, plateY } of plates) {
+    rr(plateX - bw / 2, plateY, bw, 20, 6, 'rgba(8,20,30,0.96)', 'rgba(255,255,255,0.85)');
     rr(plateX - bw / 2 + 2, plateY + 15, (bw - 4) * Math.max(0, u.hp / u.maxHp), 3.5, 2,
       u.side === 'hero' ? '#2ecc71' : '#e63946');
     const SHORT = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer',
       'Bell Wraith': 'Wraith', 'Twice-Told Knight': 'Knight', 'Static Imp': 'Imp' };
     tx(u.boss ? '2ND VOICE ' + u.hp : (SHORT[u.name] || u.name) + ' ' + u.hp,
-      plateX, plateY + 8, u.boss ? 13.5 : 13.5, '#fff', true, 'center');
+      plateX, plateY + 8, 13.5, '#fff', true, 'center');
   }
   // Forecast kills read as pictures, not tags: a flame burst over
   // each foe the order kills now (the exact maths is in the panel).
