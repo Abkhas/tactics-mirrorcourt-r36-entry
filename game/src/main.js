@@ -33,12 +33,10 @@ cv.addEventListener('click', ev => {
   const mx = (ev.clientX - r.left) * 1024 / r.width;
   const my = (ev.clientY - r.top) * 640 / r.height;
   if (st.screen !== 'battle') { st.screen = 'battle'; draw(st); return; }
-  // Priced-options buttons (right panel).
-  if (mx > 638 && mx < 1016) {
-    const fc = orderForecast(st);
-    const optTop = 108 + 20 + 18 + (fc ? fc.hits.length * 17 : 0) + 18;
+  // Priced-options buttons (the one side panel, r13 layout).
+  if (mx > PANEL.x + 16 && mx < PANEL.x + PANEL.w - 16) {
     for (let i = 0; i < 3; i++) {
-      if (my > optTop + i * 48 && my < optTop + i * 48 + 44) { decide(i + 1); return; }
+      if (my > OPT_Y[i] && my < OPT_Y[i] + OPT_H) { decide(i + 1); return; }
     }
   }
   const [gx, gy] = pickTile(mx, my); // oblique block pick (r7 diorama)
