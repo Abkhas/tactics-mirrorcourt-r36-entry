@@ -75,6 +75,7 @@ document.addEventListener('keydown', ev => {
   else if (k === 'q') st.skillIdx = (st.skillIdx + 1) % 5;
   else if (k === 'enter' || k === ' ') { ev.preventDefault(); giveOrder(st); }
   else if (k === 'e') endRound(st);
+  else if (k === 'u') { st.aim = null; st.log.push('Undone \u2014 nothing confirmed, free. Re-aim, then Enter.'); }
   else if (k === 'x') { const e = worstEcho(); if (e) cancelEcho(st, e.id); }
   else if (k === 'r') { const e = worstEcho(); if (e) redirectEcho(st, e.id); }
   else if (k === 'tab') {

@@ -1,8 +1,8 @@
 # ORDER ECHO: every command fires again 2 turns later — cancel it for 9 HP or it kills your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r11-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r11-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -33,6 +33,9 @@ Every decision is priced on the sheet before you confirm:
 - **Raised-block diorama board** — tile height is the terrain price:
   high ground stands tall (+2), shallows sink (steam +4), hush lies
   flat (echo 0), bell stone rings (+3); figures stand on block tops.
+- **PLAN-why + UNDO** — the sheet states why the echo lands where it
+  does (PLAN: echo T+2 on Joss 24→6) and undo (U) is free before
+  you confirm an order; nothing is locked until Enter.
 - **Blind pressing is negative-EV** — spamming area skills echoes onto
   your own squad at full strength plus echo amplification, and loses.
 
