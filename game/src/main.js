@@ -41,7 +41,7 @@ cv.addEventListener('click', ev => {
       if (my > optTop + i * 48 && my < optTop + i * 48 + 44) { decide(i + 1); return; }
     }
   }
-  const gx = Math.floor((mx - BX) / TILE), gy = Math.floor((my - BY) / TILE);
+  const [gx, gy] = pickTile(mx, my); // oblique block pick (r7 diorama)
   if (!inBoard(gx, gy)) return;
   const u = unitAt(st, gx, gy);
   if (u && u.side === 'hero') { st.selected = u.id; st.skillIdx = 0; }

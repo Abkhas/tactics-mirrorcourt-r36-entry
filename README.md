@@ -30,6 +30,9 @@ Every decision is priced on the sheet before you confirm:
   A/B outcome maths both ways.
 - **Telegraphed enemy and boss intents** with exact damage, and a log
   that explains every number, including why the echo hit.
+- **Raised-block diorama board** — tile height is the terrain price:
+  high ground stands tall (+2), shallows sink (steam +4), hush lies
+  flat (echo 0), bell stone rings (+3); figures stand on block tops.
 - **Blind pressing is negative-EV** — spamming area skills echoes onto
   your own squad at full strength plus echo amplification, and loses.
 
