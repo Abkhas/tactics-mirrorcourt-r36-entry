@@ -1,8 +1,8 @@
 # ORDER ECHO: every command fires again 2 turns later — cancel it for 9 HP or it kills your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r13-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r13-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r14-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r14-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -11,8 +11,11 @@ or watch your own fireball land on your own flank for 18 HP. THE SECOND
 VOICE and 11 other bosses each break that law a different way (its echoes
 fire twice).
 
-Every decision is priced on the sheet before you confirm — once, in
-large type, on one panel beside a board that fills the frame:
+Every decision is priced on the sheet before you confirm, in large
+type, on one panel beside a board that fills the frame — the board
+itself carries nameplates only, while the panel itemises the combo
+maths, echo-queue timers, every foe's telegraphed intent and the
+resolution log:
 
 - **Deterministic exact forecast** — NO MISS: who dies now, who drops
   to what HP in cover, and the echo landing on your own flank in
@@ -26,9 +29,12 @@ large type, on one panel beside a board that fills the frame:
   (9, not 18), wet Shallows steam +4 (22), a Hush tile fizzles it
   to 0, Bell Stone rings +3 (21), open ground takes the full 18.
   Tide skills push foes onto repricing tiles.
-- **Telegraphed boss intent** with exact damage (THE SECOND VOICE:
-  its echoes fire TWICE; intent Toll → Senn, 8 exact), echo queue
-  and log on the codex/ledger screens.
+- **Telegraphed intents, queue and log on the sheet** — every foe's
+  exact intent (Repeater→Joss 6, Archer→Mira 7, Hound→Wren 5,
+  Wraith→Senn 6, Knight→Ilya 7, Imp→Wren 5), the boss law-break
+  (THE SECOND VOICE: echoes fire TWICE 18+18; Toll→Senn 8 exact),
+  all 7 pending echoes with timers, and the why-log (Tolling 13→7
+  halved by Forest).
 - **Raised-block diorama board** — tile height is the terrain price:
   high ground stands tall, shallows sink, hush lies flat, bell
   stone rings; chunky figures stand on block tops, boss dominant,
