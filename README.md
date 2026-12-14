@@ -1,8 +1,8 @@
-# ORDER ECHO: every command fires again 2 turns later — cancel it for 9 HP or it kills your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
+# ORDER ECHO: every command fires again 2 turns later and conducts through wet ground — cancel it for 9 HP or it burns your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r14-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r14-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r15-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r15-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -14,8 +14,8 @@ fire twice).
 Every decision is priced on the sheet before you confirm, in large
 type, on one panel beside a board that fills the frame — the board
 itself carries nameplates only, while the panel itemises the combo
-maths, echo-queue timers, every foe's telegraphed intent and the
-resolution log:
+maths, the chain forecast, every foe's telegraphed intent and the
+why-line:
 
 - **Deterministic exact forecast** — NO MISS: who dies now, who drops
   to what HP in cover, and the echo landing on your own flank in
@@ -29,12 +29,17 @@ resolution log:
   (9, not 18), wet Shallows steam +4 (22), a Hush tile fizzles it
   to 0, Bell Stone rings +3 (21), open ground takes the full 18.
   Tide skills push foes onto repricing tiles.
-- **Telegraphed intents, queue and log on the sheet** — every foe's
-  exact intent (Repeater→Joss 6, Archer→Mira 7, Hound→Wren 5,
-  Wraith→Senn 6, Knight→Ilya 7, Imp→Wren 5), the boss law-break
-  (THE SECOND VOICE: echoes fire TWICE 18+18; Toll→Senn 8 exact),
-  all 7 pending echoes with timers, and the why-log (Tolling 13→7
-  halved by Forest).
+- **Chain forecast + why-line on the sheet** — an echo landing beside
+  wet or bell ground conducts onward through connected wet/bell
+  ground, halving each hop, every hop priced before you confirm:
+  T+2 echo 18 → Joss 24→6, wet conduct 9 → Archer 11→2, bell ring
+  5 → Wraith 20→15 and Imp 14→9, the conduct link drawn on the
+  board. Cancelling cuts the whole chain. Under it, one complete
+  why-line (WHY: Tolling 13→7 halved by Forest, no miss roll), every
+  foe's exact intent (Repeater→Joss 6, Archer→Mira 7, Hound→Wren 5,
+  Wraith→Senn 6, Knight→Ilya 7, Imp→Wren 5) and the boss law-break
+  (THE SECOND VOICE: echoes fire TWICE 18+18; Toll→Senn 8 exact).
+  7 echoes pending, counted in the footer.
 - **Raised-block diorama board** — tile height is the terrain price:
   high ground stands tall, shallows sink, hush lies flat, bell
   stone rings; chunky figures stand on block tops, boss dominant,

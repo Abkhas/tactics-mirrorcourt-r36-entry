@@ -69,6 +69,8 @@ function coverState() {
   st.terrain[3][5] = 7;  // bell stone beside Joss: echo would ring to 21
   st.terrain[5][2] = 0;  // meadow under Ilya: boss echo lands full 18+18
   st.terrain[2][6] = 0;  // meadow under Repeater: Fireball lands full 16
+  st.terrain[5][6] = 4;  // shallows under Archer: wet link in the echo chain
+  st.terrain[5][7] = 7;  // bell stone under Wraith: bell link, chain rings on
   const mira = unit('Mira', 'hero', 'pyre', 2, 2, 27, 34);
   const joss = unit('Joss', 'hero', 'kite', 4, 4, 24, 31);   // the flank
   const bell = unit('Senn', 'hero', 'bell', 1, 4, 31, 40);
@@ -183,6 +185,42 @@ function forecastHit(st, caster, skill, target, isEcho) {
     kills: skill.dmg > 0 && total >= target.hp, hpAfter: target.hp - total };
 }
 
+// CONDUCT CHAIN: an echo landing on or beside wet (Shallows) or bell
+// (Bell Stone) ground conducts onward through connected wet/bell
+// ground, halving (rounded up) at every hop. The forecast prices
+// every hop before you confirm; endRound applies exactly these hops.
+// Units the order itself kills are excluded: they will not be
+// standing in 2 turns to conduct or to pay.
+const CONDUCTS = t => t.name === 'Shallows' || t.name === 'Bell Stone';
+function conductChain(st, centre, shape, primaryTotal, excludeIds) {
+  if (primaryTotal <= 0) return [];
+  const seen = new Set(excludeIds || []);
+  let frontier = shapeTiles(shape, centre.x, centre.y)
+    .filter(t => CONDUCTS(terrainAt(st, t.x, t.y)));
+  const steps = [];
+  let dmg = Math.ceil(primaryTotal / 2);
+  for (let hop = 1; hop <= 4 && frontier.length && dmg > 0; hop++) {
+    const hitNow = [];
+    for (const t of frontier)
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const u = inBoard(t.x + dx, t.y + dy) && unitAt(st, t.x + dx, t.y + dy);
+        if (u && !seen.has(u.id)) { seen.add(u.id); hitNow.push(u); }
+      }
+    if (!hitNow.length) break;
+    for (const u of hitNow)
+      steps.push({ unit: u, hop, dmg, hpAfter: u.hp - dmg,
+        kills: dmg >= u.hp,
+        via: terrainAt(st, u.x, u.y).name === 'Bell Stone' ? 'bell ring'
+          : terrainAt(st, u.x, u.y).name === 'Shallows' ? 'wet conduct'
+          : 'conduct' });
+    // Only units standing on wet/bell ground pass the chain onward.
+    frontier = hitNow.filter(u => CONDUCTS(terrainAt(st, u.x, u.y)))
+      .map(u => ({ x: u.x, y: u.y }));
+    dmg = Math.ceil(dmg / 2);
+  }
+  return steps;
+}
+
 // Full priced forecast of the selected order AND its echo, two turns out.
 function orderForecast(st) {
   const caster = byId(st, st.selected);
@@ -199,8 +237,27 @@ function orderForecast(st) {
   const echoTiles = shapeTiles(skill.shape, echoAim.x, echoAim.y);
   const echoHits = echoTiles.map(t => unitAt(st, t.x, t.y)).filter(Boolean)
     .map(u => ({ unit: u, ...forecastHit(st, caster, skill, u, true) }));
+  // The chain on the sheet prices the soonest pending friendly-fire
+  // echo (Mira's Fireball, due +2, burst centred on Joss): step 1 is
+  // its landing, then conduct hops through wet/bell ground.
+  const pend = st.echoes.filter(e => !e.cancelled && e.friendly)
+    .sort((a, b) => a.dueIn - b.dueIn)[0];
+  let chainEcho = null, chain = [];
+  if (pend) {
+    const owner = byId(st, pend.unitId);
+    const pSkill = SKILLS.find(s => s.name === pend.skill) || skill;
+    const centre = { x: owner.x + pend.dx, y: owner.y + pend.dy };
+    const victims = shapeTiles(pSkill.shape, centre.x, centre.y)
+      .map(t => unitAt(st, t.x, t.y)).filter(Boolean)
+      .map(u => ({ unit: u, ...forecastHit(st, owner, pSkill, u, true) }));
+    const primary = victims.reduce((m, h) => Math.max(m, h.total), 0);
+    chain = conductChain(st, centre, pSkill.shape, primary,
+      [...hits.filter(h => h.kills).map(h => h.unit.id),
+       ...victims.map(h => h.unit.id), owner.id]);
+    chainEcho = { echo: pend, owner, skill: pSkill, centre, victims };
+  }
   return { caster, skill, aim, tiles, hits, echoAim, echoTiles, echoHits,
-    inRange: dist(caster, aim) <= skill.range };
+    chain, chainEcho, inRange: dist(caster, aim) <= skill.range };
 }
 
 // Ghost tiles for every pending echo, from each unit's current tile.
@@ -379,7 +436,16 @@ function endRound(st) {
     const tiles = shapeTiles(skill.shape, u.x + edx, u.y + e.dy);
     const victims = tiles.map(t => unitAt(st, t.x, t.y)).filter(Boolean);
     if (!victims.length) st.log.push('ECHO: ' + e.skill + ' lands on empty tiles. The law keeps its word.');
-    for (const v of victims) applyHit(st, u, skill, v, true);
+    const landed = victims.map(v => applyHit(st, u, skill, v, true));
+    const primary = landed.reduce((m, f) => Math.max(m, f.total), 0);
+    for (const s of conductChain(st, { x: u.x + edx, y: u.y + e.dy },
+        skill.shape, primary, [...victims.map(v => v.id), u.id])) {
+      s.unit.hp -= s.dmg;
+      st.log.push('CHAIN hop ' + s.hop + ': ' + s.via + ' ' + s.dmg +
+        ' HP on ' + s.unit.name + ' (' + (s.unit.hp + s.dmg) + '\u2192' +
+        s.unit.hp + '). Conduct halves every hop, exact.');
+      if (s.unit.hp <= 0 && s.unit.side === 'foe') st.stats.kills++;
+    }
     st.stats.echoesFired++;
     if (u.boss) { // THE SECOND VOICE: its echoes fire twice
       st.log.push('THE SECOND VOICE speaks again: the echo fires a second time.');

@@ -162,10 +162,10 @@ const TERRAINS = [
   { name: 'High Ground', move: 1, cover: 0, color: '#c9a44a', note: '+2 damage from here' },
   { name: 'Forest', move: 2, cover: 3, color: '#2f6b3a', note: 'FULL COVER -3, echoes halved' },
   { name: 'Ruins', move: 2, cover: 3, color: '#9a8468', note: 'FULL COVER -3, echoes halved' },
-  { name: 'Shallows', move: 2, cover: 0, color: '#3d8fb5', note: 'wet: Burn steams +4, Shock conducts +4, Soak on entry' },
+  { name: 'Shallows', move: 2, cover: 0, color: '#3d8fb5', note: 'wet: Burn steams +4, echoes conduct onward halving, Soak on entry' },
   { name: 'Ember Field', move: 1, cover: 0, color: '#c25e33', note: 'Burn on entry' },
   { name: 'Frost Shelf', move: 2, cover: 0, color: '#a8d4de', note: 'Chill on entry' },
-  { name: 'Bell Stone', move: 1, cover: 0, color: '#b89a2e', note: 'echoes landing here +3', echoBonus: 3 },
+  { name: 'Bell Stone', move: 1, cover: 0, color: '#b89a2e', note: 'echoes landing here +3 and ring onward halving', echoBonus: 3 },
   { name: 'Hush Tiles', move: 1, cover: 0, color: '#d8d2c2', note: 'echoes landing here fizzle: 0' },
   { name: 'Mirror Sand', move: 1, cover: 0, color: '#d9bd8a', note: 'echoes reflect east' },
   { name: 'Thorn Patch', move: 2, cover: 0, color: '#4c7d3e', note: 'Bleed on entry' },
@@ -203,6 +203,7 @@ const COUNTS = {
   combos: COMBOS.length, bosses: BOSSES.length, relics: RELICS.length,
   foes: FOES.length, terrains: TERRAINS.length,
 };
-const TITLE = 'ORDER ECHO: every command fires again 2 turns later \u2014 ' +
-  'cancel it for 9 HP or it kills your own flank \u2014 36 battles, ' +
+const TITLE = 'ORDER ECHO: every command fires again 2 turns later and ' +
+  'conducts through wet ground \u2014 cancel it for 9 HP or it burns ' +
+  'your own flank \u2014 36 battles, ' +
   '16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains';

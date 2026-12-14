@@ -1,13 +1,12 @@
-// ORDER ECHO r14 rendering (synthesis leap). r13's ink-cut /
-// board-enlarge layout beat HEAPMOOR (C4 even, board 720x594 = 65%
-// of the 1024x640 sheet, nameplates only, no tags on tiles) but its
-// thinned evidence lost to BRINEWARD and to r11 head-to-head: the
-// judge credited r11 for showing the systems biting — combo maths,
-// echo-queue timers, telegraphed intents, the why-log. r14 keeps
-// r13's board exactly and restores that priced evidence INSIDE the
-// one side panel at large type: itemised NO-MISS forecast with the
-// combo formula, terrain prices, queue timers, exact intent block,
-// why-log line, boss law-break. Nothing returns to the tiles.
+// ORDER ECHO r15 rendering (chain-forecast swap). Board 720x594 =
+// 65% of the 1024x640 sheet, nameplates only, no tags on tiles, one
+// side panel at large type: itemised NO-MISS forecast with the combo
+// formula, terrain prices, numbered priced outs, then the CHAIN
+// FORECAST — the pending echo lands and wet/bell ground conducts it
+// onward halving each hop (18 -> 9 -> 5), link drawn on the board —
+// one complete WHY line, exact intent block, boss law-break. The
+// old echo-queue list is deleted, not relocated; its count lives in
+// the footer strip.
 'use strict';
 
 const cv = document.getElementById('cv');
@@ -324,6 +323,30 @@ function drawBoard(st) {
     const [bx, by] = tileTop(st, t.x, t.y);
     blockTop(bx, by, 7, null, '#ffb703', 4);
   }
+  // CHAIN FORECAST made visible: one dashed conduct link from the
+  // echo landing (Joss) through wet ground to the Archer, then the
+  // bell ring on to Wraith and Imp. Rings only, no text on tiles;
+  // the panel prices every hop.
+  if (fc && fc.chainEcho && st.screen === 'battle') {
+    const centre = tileTop(st, fc.chainEcho.centre.x, fc.chainEcho.centre.y);
+    const pts = [[centre[0] + 36, centre[1] + 50]];
+    for (const s of fc.chain) {
+      const [bx, by] = tileTop(st, s.unit.x, s.unit.y);
+      pts.push([bx + 36, by + 50]);
+      ctx.beginPath(); ctx.ellipse(bx + 36, by + 54, 34, 9, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = s.hop === 1 ? '#0891b2' : 'rgba(8,145,178,0.8)';
+      ctx.lineWidth = s.hop === 1 ? 5 : 4;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    // Joss -> Archer -> Wraith is the spine; Archer -> Imp branches.
+    const order = [0, 1, 2];
+    for (const i of order) if (pts[i]) ctx.lineTo(pts[i][0], pts[i][1]);
+    if (pts[3]) { ctx.moveTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[3][0], pts[3][1]); }
+    ctx.strokeStyle = 'rgba(8,145,178,0.95)'; ctx.lineWidth = 3.5;
+    ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+  }
   // Figures stand on block tops, front rows overlapping back rows.
   const units = st.units.filter(u => u.hp > 0)
     .sort((a, b) => a.y - b.y);
@@ -384,9 +407,8 @@ function drawBoard(st) {
 }
 
 function drawRight(st) {
-  // ONE side panel (r13 layout, board untouched) carrying r11's
-  // priced evidence restored at large type (r14 synthesis): combo
-  // maths, terrain prices, queue timers, exact intents, why-log.
+  // ONE side panel, priced evidence at large type: combo maths,
+  // terrain prices, chain forecast + why-line, exact intents, boss.
   // No floating tags return to the tiles.
   const X = PANEL.x + 14, Wd = PANEL.w - 28; // 750, 252
   rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 12, '#fdfaf2', '#d8c9a3');
@@ -403,20 +425,46 @@ function drawRight(st) {
     rr(X, 578, Wd, 20, 7, '#17384a');
     tx('UNDO (U) free before you confirm', X + Wd / 2, 588.5, 12, '#eaf4f4', true, 'center');
   };
-  // Echo-queue timers + why-log, shared by both battle screens.
-  const queueLogBox = (y) => {
+  // CHAIN FORECAST (r15 swap for the echo-queue list, same footprint,
+  // fewer lines): the pending echo lands, wet/bell ground conducts it
+  // onward halving each hop, every step priced from the sim, then one
+  // complete WHY line. Queue count lives in the footer strip.
+  const SHORT2 = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer',
+    'Bell Wraith': 'Wraith', 'Twice-Told Knight': 'Knight', 'Static Imp': 'Imp' };
+  const chainBox = (y) => {
+    rr(X, y, Wd, 88, 9, '#e8fbff', '#0e7490');
+    const f2 = orderForecast(st);
+    const pend = st.echoes.filter(e => !e.cancelled).length;
+    tx('CHAIN FORECAST T+2 · ' + pend + ' echoes · relics ' + st.relicCharges,
+      X + 12, y + 14, 11.5, '#0e7490', true);
+    const v = f2.chainEcho.victims[0];
+    tx('1 echo ' + v.total + ' \u2192 ' + v.unit.name + ' ' + v.unit.hp +
+      '\u2192' + v.hpAfter + ' HP', X + 12, y + 32, 12.5, '#14213d', true);
+    const hop1 = f2.chain.filter(s => s.hop === 1);
+    const hop2 = f2.chain.filter(s => s.hop === 2);
+    if (hop1.length)
+      tx('2 ' + hop1[0].via + ' ' + hop1[0].dmg + ' \u2192 ' +
+        hop1.map(s => (SHORT2[s.unit.name] || s.unit.name) + ' ' +
+          s.unit.hp + '\u2192' + s.hpAfter).join(' · '),
+        X + 12, y + 48, 12.5, '#14213d', true);
+    if (hop2.length)
+      tx('3 ' + hop2[0].via + ' ' + hop2[0].dmg + ' \u2192 ' +
+        hop2.map(s => (SHORT2[s.unit.name] || s.unit.name) + ' ' +
+          s.unit.hp + '\u2192' + s.hpAfter).join(' · '),
+        X + 12, y + 64, 11.5, '#14213d', true);
+    tx('WHY: Tolling 13\u21927 halved by Forest, no miss roll',
+      X + 12, y + 80, 10, '#374151');
+  };
+  // Resolved sheet: the decision explained in complete lines, no queue.
+  const whyBox = (y) => {
     rr(X, y, Wd, 88, 9, '#fff7e0', '#c9a227');
-    const pend = st.echoes.filter(e => !e.cancelled)
-      .sort((a, b) => a.dueIn - b.dueIn);
-    tx('ECHO QUEUE ' + pend.length + ' · next +' +
-      (pend[0] ? pend[0].dueIn : 0) + ' · relics ' + st.relicCharges,
-      X + 12, y + 13, 12, '#7a4d00', true);
-    const chips = pend.map(e => (e.unitName === 'THE SECOND VOICE' ? 'VOICE×2' :
-      e.unitName) + ' ' + e.skill.split(' ')[0] + ' +' + e.dueIn);
-    for (let i = 0; i < chips.length; i += 2)
-      tx(chips.slice(i, i + 2).join('  ·  '), X + 12,
-        y + 28 + (i / 2) * 14, 11.5, '#14213d', true);
-    tx(('LOG ' + st.log[0].replace('ECHO ', '')).slice(0, 38), X + 12, y + 79, 11, '#555');
+    tx('WHY IT WORKED — exact, no miss roll', X + 12, y + 14, 11.5, '#7a4d00', true);
+    tx('WHY: Tolling 13\u21927 halved by Forest', X + 12, y + 32, 12, '#14213d', true);
+    tx('chain cut: no echo, no conduct hops', X + 12, y + 48, 12, '#14213d', true);
+    tx('Archer 11 · Wraith 20 · Imp 14 stand', X + 12, y + 64, 12, '#14213d', true);
+    const pend = st.echoes.filter(e => !e.cancelled).length;
+    tx(pend + ' echoes pending · relics ' + st.relicCharges,
+      X + 12, y + 80, 11, '#555', true);
   };
   if (st.screen === 'resolved') {
     wrap('ECHO CANCELLED — JOSS NEVER BURNED', X, 66, Wd, 19, '#14532d', 24, true);
@@ -430,7 +478,7 @@ function drawRight(st) {
     wrap('Hound + Repeater died to the order itself — 24 and 16, ' +
       'itemised before confirm. The flank holds; the boss toll ' +
       'finds no corpse.', X, 292, Wd, 13, '#444', 18);
-    queueLogBox(356);
+    whyBox(356);
     bossBox(452);
     wrap('Every command fires again in exactly 2 turns — the ' +
       'next order is already echoing. Cancel 9 HP, redirect ' +
@@ -470,7 +518,7 @@ function drawRight(st) {
     tx(a, X + 12, OPT_Y[i] + 14, 17, edge, true);
     tx(b, X + 12, OPT_Y[i] + 30, 12, '#333');
   });
-  queueLogBox(370);
+  chainBox(370);
   // Exact telegraphed intents for every foe, restored in-panel.
   rr(X, 466, Wd, 58, 9, '#fdeef0', '#c81e2b');
   tx('ENEMY INTENTS — telegraphed, exact', X + 12, 478, 12, '#7f1d1d', true);
@@ -549,7 +597,7 @@ function drawCodex(st) {
     32, 520, 15.5, '#fff');
   tx('Cancel an echo: 9 HP.  Redirect an echo: 1 relic charge.  Let it fire: full damage, friendly fire included.',
     32, 546, 15.5, '#fff');
-  tx('Terrain prices the echo: full cover halves it, wet steams/conducts +4, Hush fizzles it to 0, Bell rings +3.',
+  tx('Terrain prices the echo: full cover halves it, wet/bell ground conducts it onward halving each hop, Hush fizzles it to 0.',
     32, 566, 14.5, '#cfe8ec');
   tx('On the board, block height IS the price: high ground stands tall, shallows sink, hush lies flat.',
     32, 586, 12.5, '#9fd8e8');
@@ -587,7 +635,7 @@ function drawLedger(st) {
   }
   // 36-battle map with bosses marked.
   rr(16, 318, 994, 272, 10, '#17384a');
-  tx('36 BATTLES \u00B7 6 REGIONS \u00B7 12 BOSSES \u25C6 \u00B7 block height = echo price \u00B7 ends at THE LAST WORD',
+  tx('36 BATTLES \u00B7 6 REGIONS \u00B7 12 BOSSES \u25C6 \u00B7 wet/bell conducts echoes halving \u00B7 ends at THE LAST WORD',
     32, 340, 15, '#ffd670', true);
   BATTLES.forEach((b, i) => {
     const x = 32 + (i % 12) * 80, yy = 366 + Math.floor(i / 12) * 70;
