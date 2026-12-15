@@ -1,8 +1,8 @@
 # ORDER ECHO: every command fires again 2 turns later and conducts through wet ground — cancel it for 9 HP or it burns your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r18-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r18-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r20-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r20-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -12,10 +12,12 @@ VOICE and 11 other bosses each break that law a different way (its echoes
 fire twice).
 
 Every decision is priced on the sheet before you confirm, in large
-type, on one panel beside a board that fills the frame — the board
-itself carries nameplates only, while the panel itemises the combo
-maths, the chain forecast, every foe's telegraphed intent and the
-why-line:
+type, on one slim panel beside a board that dominates the frame
+(~72% of its width) — the board itself carries nameplates and gold
+echo-footprint outlines on the affected tiles only, the panel
+itemises the combo maths and the chain forecast, and one compact
+footer strip under the board carries every foe's telegraphed
+intent, the boss law-break and UNDO:
 
 - **Deterministic exact forecast** — NO MISS: who dies now, who drops
   to what HP in cover, and the echo landing on your own flank in
