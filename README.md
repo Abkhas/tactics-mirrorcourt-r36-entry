@@ -1,8 +1,8 @@
 # ORDER ECHO: every command fires again 2 turns later and conducts through wet ground — cancel it for 9 HP or it burns your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r23-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r23-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r26-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r26-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -47,8 +47,10 @@ intent, the boss law-break and UNDO:
   Wraith→Senn 6, Knight→Ilya 7, Imp→Wren 5) and the boss law-break
   (THE SECOND VOICE: echoes fire TWICE 18+18; Toll→Senn 8 exact).
   7 echoes pending, counted in the footer.
-- **Bright raised-block diorama board** — saturated terrain on a
-  clean readable grid, tile height is the terrain price: high
+- **Raised-block diorama board, muted ground** — terrain muted to
+  a near-uniform pale ground (faint hue tint + decor icons label
+  each tile) so silhouettes and nameplates read first, figures
+  spread so no cluster overlaps, tile height is the terrain price: high
   ground stands tall, shallows sink, hush lies flat, bell stone
   rings; big-eyed creature figures with bellies, arms and boots
   stand on block tops, boss dominant, nameplates only — no text

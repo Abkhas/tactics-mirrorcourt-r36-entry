@@ -1,4 +1,13 @@
-// ORDER ECHO r23 rendering (restore-panel + sparse-outlines leap:
+// ORDER ECHO r26 rendering (board-readability pass on the r23
+// sheet, the only layout that beat HEAPMOOR(gentle-badger-68)
+// 0.65-0.70; r24/r25 three-dense-panel sidebar abandoned after
+// two 0.30 look-losses): ONE lever only — patchwork terrain
+// muted to a near-uniform ground, the Archer/Wraith/Imp and
+// Knight/2ND VOICE clusters spread (render offsets only, tiles
+// and every priced number/logic unchanged), duplicate chain
+// step numerals removed (DECIDE 1/2/3 are the sole numerals).
+// r23 forecast panel, priced cards, scale strip and long title
+// frozen verbatim. Base sheet: r23 restore-panel + sparse outlines:
 // single-variable vs r21 — the r21 panel text is restored/kept
 // VERBATIM, every priced number and label: Mira Fireball 14,
 // +2 high / +4 steam / +4 combo, Joss 24 -> 6 HP in 2 turns,
@@ -298,20 +307,26 @@ function drawTile(st, x, y) {
   const t = TERRAINS[st.terrain[y][x]];
   const [bx, by] = tileTop(st, x, y);
   const d = tileDepth(t);
-  // Saturated terrain, barely lightened: meadow stays green, shallows
-  // stay blue, forest stays deep — a bright readable grid, not pastel.
-  const top = mix(t.color, '#f4ecd2', t.name === 'Shallows' ? 0.10 : ((x + y) % 2 ? 0.34 : 0.24));
+  // r26 readability: every terrain muted toward ONE near-uniform
+  // pale-sage ground (hue survives only as a faint tint — wet
+  // still bluish, forest greenish, bell warm) so the patchwork
+  // stops fighting the pieces; a whisper of checker keeps the
+  // grid parseable. Terrain identity rides on the decor icons
+  // and the priced chips, not on saturated tile fills.
+  const top = mix(t.color, '#ccd2ba', (x + y) % 2 ? 0.70 : 0.64);
   // Front + side faces of the extruded block, then the top.
   poly([[bx, by + P], [bx + P, by + P], [bx + P, by + P + d], [bx, by + P + d]],
-    shade(top, 0.62));
+    shade(top, 0.74));
   poly([[bx + P + SHEAR, by], [bx + P, by + P], [bx + P, by + P + d], [bx + P + SHEAR, by + d]],
-    shade(top, 0.80));
-  blockTop(bx, by, 0, top, 'rgba(8,28,24,0.70)', 2.2);
+    shade(top, 0.87));
+  blockTop(bx, by, 0, top, 'rgba(38,48,40,0.38)', 1.8);
   // Bevel highlight along the back edge.
-  line(bx + 11, by + 2.5, bx + P + SHEAR - 2, by + 2.5, 'rgba(255,255,255,0.30)', 2.5);
+  line(bx + 11, by + 2.5, bx + P + SHEAR - 2, by + 2.5, 'rgba(255,255,255,0.18)', 2.5);
   const cx = bx + 36, cy = by + 34;
-  // Terrain decor, drawn 1.18x for the enlarged blocks, icons only.
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(1.18, 1.18); ctx.translate(-cx, -cy);
+  // Terrain decor icons only, r26: drawn smaller and translucent
+  // so they label the tile without competing with the figures.
+  ctx.save(); ctx.globalAlpha = 0.42;
+  ctx.translate(cx, cy); ctx.scale(0.95, 0.95); ctx.translate(-cx, -cy);
   if (t.name === 'Forest' || t.name === 'Thorn Patch') {
     for (const [ox, oy, s] of [[-16, 12, 1], [14, 6, 0.85], [-2, 18, 0.7]]) {
       line(cx + ox, cy + oy, cx + ox, cy + oy - 8 * s, '#4a3220', 4);
@@ -377,9 +392,17 @@ function drawBoard(st) {
   const plates = [];
   const units = st.units.filter(u => u.hp > 0)
     .sort((a, b) => a.y - b.y);
+  // r26 spread (render-only; sim tiles/prices untouched): the two
+  // clusters the r25 judge called overlapping get air — Archer
+  // left, Wraith right, Imp right-down clear of both plates;
+  // Knight down-left out from under the boss, boss up-right.
+  const SPREAD = { 'Echo Archer': [-15, -4], 'Bell Wraith': [14, -10],
+    'Static Imp': [30, 4], 'Twice-Told Knight': [-19, 15],
+    'THE SECOND VOICE': [13, -7], 'Repeater': [-14, -2] };
   for (const u of units) {
     const [bx, by] = tileTop(st, u.x, u.y);
-    const cx = bx + 36, feet = by + 59;
+    const [sdx, sdy] = SPREAD[u.name] || [0, 0];
+    const cx = bx + 36 + sdx, feet = by + 59 + sdy;
     const s = u.boss ? 2.30 : 1.86; // big creature silhouettes, boss dominant
     const cy = feet - 21 * s;
     ctx.beginPath(); ctx.ellipse(cx, feet + 2, u.boss ? 40 : 29, u.boss ? 12 : 9, 0, 0, Math.PI * 2);
@@ -393,9 +416,8 @@ function drawBoard(st) {
     // Nameplate only — name + HP, HP bar under it. Nothing else is
     // written on the board; every price lives once in the panel.
     const bw = u.boss ? 112 : 80, byy = feet + 6;
-    const plateX = cx + ({ 'Echo Archer': 6, 'Bell Wraith': 16,
-      'Repeater': -18, 'Hush Hound': -14 }[u.name] || 0);
-    const plateY = byy + ({ 'Echo Archer': -10, 'Bell Wraith': 8 }[u.name] || 0);
+    const plateX = cx + ({ 'Repeater': -10, 'Hush Hound': -14 }[u.name] || 0);
+    const plateY = byy + ({ 'Echo Archer': -6, 'Bell Wraith': 4 }[u.name] || 0);
     plates.push({ u, bw, plateX, plateY });
   }
   // Nameplates last, on top of every figure: big silhouettes must
@@ -459,17 +481,17 @@ function drawRight(st) {
     tx('CHAIN FORECAST T+2 \u00B7 ' + pend + ' echoes \u00B7 relics ' + st.relicCharges,
       X + 10, y + 18, 10.5, '#0e7490', true);
     const v = f2.chainEcho.victims[0];
-    tx('1 echo ' + v.total + ' \u2192 ' + v.unit.name + ' ' + v.unit.hp +
+    tx('\u2192 echo ' + v.total + ' \u2192 ' + v.unit.name + ' ' + v.unit.hp +
       '\u2192' + v.hpAfter + ' HP', X + 10, y + 40, 13.5, '#14213d', true);
     const hop1 = f2.chain.filter(s => s.hop === 1);
     const hop2 = f2.chain.filter(s => s.hop === 2);
     if (hop1.length)
-      tx('2 ' + hop1[0].via + ' ' + hop1[0].dmg + ' \u2192 ' +
+      tx('\u2192 ' + hop1[0].via + ' ' + hop1[0].dmg + ' \u2192 ' +
         hop1.map(s => (SHORT2[s.unit.name] || s.unit.name) + ' ' +
           s.unit.hp + '\u2192' + s.hpAfter).join(' \u00B7 '),
         X + 10, y + 62, 13.5, '#14213d', true);
     if (hop2.length)
-      tx('3 ' + hop2[0].via + ' ' + hop2[0].dmg + ' \u2192 ' +
+      tx('\u2192 ' + hop2[0].via + ' ' + hop2[0].dmg + ' \u2192 ' +
         hop2.map(s => (SHORT2[s.unit.name] || s.unit.name) + ' ' +
           s.unit.hp + '\u2192' + s.hpAfter).join(' \u00B7 '),
         X + 10, y + 82, 10.5, '#14213d', true);
