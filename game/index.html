@@ -2,32 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ORDER ECHO: every order refires at T-2 — calm board, turn rail, one attack line: Mira Fireball 14 kills Hound 15 + Repeater 12, echo 18 Joss 24→6 or pay 9 HP, redirect boss 74→56; Ilya holds = dead 38−36−7; 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains</title>
+<title>MIRROR COURT: every blow lands twice — Prism Lance 16 kills Glass Hound 15 but mirror strike 15 hits Juno 24→9, turn the mirror 90° for 6 HP so it kills Pale Archer 11 instead, or shatter a shard Regent 88→70; Bryn holds = dead 38−21−17; 30 battles, 14 classes, 72 skills, 48 mirror combos, 10 bosses, 28 relics, 22 foes, 16 terrains</title>
 <style>
-  html, body { margin: 0; background: #0a1822; height: 100%; }
+  html, body { margin: 0; background: #0b1e2e; height: 100%; }
   body { display: flex; flex-direction: column; align-items: center;
          font-family: "Segoe UI", "Noto Sans", sans-serif; color: #cfe8ec; }
   canvas { width: min(1024px, 100vw); height: auto; display: block;
            box-shadow: 0 8px 40px rgba(0,0,0,.55); }
   p { max-width: 1024px; padding: 8px 16px; font-size: 14px; line-height: 1.5; }
-  b { color: #ffd670; }
+  b { color: #f2b33d; }
 </style>
 </head>
 <body>
 <canvas id="cv" width="1024" height="640"></canvas>
-<p><b>ORDER ECHO.</b> One law: every command you give fires again exactly
-<b>2 turns later</b>, free, from wherever the unit then stands, aimed the
-same way, and an echo landing beside wet or bell ground <b>conducts
-onward, halving each hop</b> (18 → 9 → 5, priced in the chain forecast).
-<b>Cancel an echo for 9 HP</b>, redirect it with a relic charge,
-or watch your own fireball land on your own flank. Click a hero, click a
-tile to aim (the forecast reprices exact — order <i>and</i> echo, no hit%),
-<b>Enter</b> gives the order, <b>1/2/3</b> decide the worst pending echo
-(let it fire / cancel 9 HP / redirect), <b>E</b> ends the round (enemy
-intents execute, echoes fire), <b>Q</b> cycles skill, <b>Tab</b> next hero,
-<b>U</b> undo (free, before confirm), <b>C</b> codex, <b>M</b> campaign ledger, <b>Esc</b> battle.
-36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics,
-24 foes, 18 terrains.</p>
+<p><b>MIRROR COURT.</b> One law: <b>every blow lands twice</b> — direct
+damage on the target tile, then the damage dealt repeated on its
+<b>mirror tile</b> across the standing glass. Terrain reprices the mirror
+strike only (Cracked halves it, Silver adds 4, Dark fizzles it to 0).
+<b>Turn the mirror 90° for 6 HP</b>, shatter one of 3 shards to darken it
+for 2 rounds, or watch your own killing blow land on your own flank.
+Click a hero, click a tile to move, <b>1/2/3</b> take the priced option
+(fire now / turn mirror / shatter shard), <b>E</b> ends the round (foe
+intents execute exactly as telegraphed), <b>Tab</b> next hero,
+<b>U</b> undo, <b>C</b> codex, <b>M</b> campaign ledger, <b>Esc</b> battle.
+30 battles, 14 classes, 72 skills, 48 mirror combos, 10 bosses,
+28 relics, 22 foes, 16 terrains.</p>
 <script src="src/data.js"></script>
 <script src="src/sim.js"></script>
 <script src="src/render.js"></script>

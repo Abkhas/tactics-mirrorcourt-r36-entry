@@ -1,4 +1,4 @@
-// ORDER ECHO hand-in (Node 22, standard library only).
+// MIRROR COURT hand-in (Node 22, standard library only).
 // Copies game/ and screenshots/ beside this file to /output (or
 // MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
 // with buildDossier from the kit's vendored vendor/makefun-game.ts.
@@ -33,10 +33,10 @@ const caps: DossierCaps = {
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, 'dossier.json'), dossier);
-  console.log('ORDER ECHO dossier written:', dossier.length, 'bytes to', join(out, 'dossier.json'));
+  console.log('MIRROR COURT dossier written:', dossier.length, 'bytes to', join(out, 'dossier.json'));
 } catch (err) {
   if (err instanceof DossierError) {
-    console.error('ORDER ECHO dossier refused:', err.message);
+    console.error('MIRROR COURT dossier refused:', err.message);
     process.exitCode = 1;
   } else {
     throw err;

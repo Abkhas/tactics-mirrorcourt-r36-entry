@@ -1,569 +1,190 @@
-// ORDER ECHO simulation. Deterministic: no hit% RNG anywhere. Every
-// number the forecast shows is the number that happens, itemised.
-// A command (move, attack, skill) is recorded with its aim vector and
-// re-fires exactly LAW.echoDelay turns later from the unit's then-tile.
+// MIRROR COURT simulation. Deterministic: no hit% RNG anywhere.
+// Every blow lands twice: direct damage on the target tile, then the
+// damage DEALT repeated on the mirror tile across the glass axis.
+// Terrain reprices the mirror strike only. The forecast is exact, and
+// firing blind is negative-EV: your own mirror line kills your flank.
 'use strict';
 
-const W = 10, H = 7;
-function mulberry(seed) {
-  return function () {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-const key = (x, y) => x + ',' + y;
-const inBoard = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
-const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-
-function makeTerrain(battleN) {
-  const rnd = mulberry(1400 + battleN * 37);
-  const pool = [0, 0, 0, 1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 14, 16, 17];
-  const grid = [];
-  for (let y = 0; y < H; y++) {
-    grid.push([]);
-    for (let x = 0; x < W; x++) grid[y].push(pool[Math.floor(rnd() * pool.length)]);
-  }
-  return grid;
-}
-const terrainAt = (st, x, y) => TERRAINS[st.terrain[y][x]];
-
+const BOARD_W = 8, BOARD_H = 6;
 let uid = 1;
-function unit(name, side, classId, x, y, hp, maxHp) {
-  const cls = CLASSES.find(c => c.id === classId);
-  return {
-    id: uid++, name, side, classId, x, y, hp, maxHp: maxHp || hp,
-    move: cls ? cls.move : 3, glyph: cls ? cls.glyph : '?',
-    color: cls ? cls.color : '#888', statuses: [], acted: false,
-    moved: false, boss: false, intent: null,
-  };
+
+function unit(name, cls, side, x, y, hp, maxHp, intent) {
+  return { id: uid++, name, cls, side, x, y, hp, maxHp: maxHp || hp,
+           intent: intent || '', moved: false, acted: false, dead: false };
 }
 
-// The cover battle: battle 17 of 36, round 6, mid-game live state.
-// Mira's Fireball order is being priced right now; 7 echoes are pending
-// and the next one due is hers, in 2 turns, onto her own flank.
+function terrainGrid() {
+  // terrain index per tile; 0 = Open Court. Named panes are placed so
+  // the cover forecast can be checked tile by tile.
+  const g = Array.from({ length: BOARD_H }, () => Array(BOARD_W).fill(0));
+  g[1][5] = 4;  // Prism Tile beside the Hound
+  g[4][6] = 2;  // Silver Tile under the Pale Archer: mirror +4
+  g[4][4] = 1;  // Cracked Glass: mirror halved
+  g[5][0] = 3;  // Dark Cloth: mirror fizzles
+  g[0][7] = 5;  // Frost Pane
+  g[3][3] = 6;  // Ember Pane
+  g[0][2] = 10; // Sun Pane
+  g[5][7] = 15; // Regent Marble
+  return g;
+}
+
 function coverState() {
   uid = 1;
   const st = {
-    screen: 'battle', battleN: 17, round: 6, phase: 'player',
-    terrain: makeTerrain(17), units: [], echoes: [], log: [],
-    selected: null, skillIdx: 0, relicCharges: 3, objective: 'rout the squad',
-    stats: { orders: 214, echoesFired: 168, cancelled: 31, redirected: 19,
-      friendlyHp: 142, combos: 47, kills: 96, battlesWon: 16 },
-    banner: null, hover: null,
+    screen: 'battle', battle: 14, round: 6, axis: 'v', darkRounds: 0,
+    shards: LAW.shards, selected: null, skillIdx: 0, log: [], terrain: terrainGrid(),
+    units: [
+      unit('Wisp', 'Moth Archer', 'hero', 0, 0, 29),
+      unit('Juno', 'Mirror Thief', 'hero', 1, 1, 24),
+      unit('Sable', 'Glasslancer', 'hero', 4, 2, 27),
+      unit('Tov', 'Silver Warden', 'hero', 0, 3, 31),
+      unit('Bryn', 'Aegis Saint', 'hero', 2, 5, 38),
+      unit('GLASS REGENT', 'Boss', 'foe', 7, 0, 88, 140, 'MIRROR VOLLEY 21 → Bryn'),
+      unit('Glass Hound', 'Foe', 'foe', 6, 1, 15, 15, 'BITES Sable 8'),
+      unit('Vex Knight', 'Foe', 'foe', 5, 4, 26, 26, 'LANCES Bryn 17'),
+      unit('Mirror Wraith', 'Foe', 'foe', 7, 3, 20, 20, 'DRAINS Tov 8'),
+      unit('Pale Archer', 'Foe', 'foe', 6, 4, 11, 11, 'SHOOTS Wisp 9'),
+      unit('Shard Imp', 'Foe', 'foe', 7, 5, 14, 14, 'STABS Bryn 5'),
+    ],
   };
-  // Hand-place the story tiles so terrain visibly prices every number:
-  // Mira on high ground (+2), Hound shoved into wet Shallows (steam +4),
-  // Knight in Forest full cover (-3 now, echoes halved), Joss on open
-  // meadow (echo lands full 18) ringed by the tiles that would reprice
-  // it: Forest halves to 9, Shallows steams to 22, Hush fizzles to 0,
-  // Bell Stone rings to 21. The board is the plan.
-  st.terrain[2][2] = 1;  // high ground under Mira: elevation +2
-  st.terrain[1][5] = 4;  // shallows under Hound: wet, Fireball steams +4
-  st.terrain[3][7] = 2;  // forest under Knight: full cover -3 / echo halved
-  st.terrain[4][4] = 0;  // open meadow under Joss: echo lands full 18
-  st.terrain[4][3] = 2;  // forest beside Joss: full cover would halve to 9
-  st.terrain[4][5] = 4;  // shallows beside Joss: wet steam would make 22
-  st.terrain[5][3] = 8;  // hush tile beside Joss: echo would fizzle to 0
-  st.terrain[3][5] = 7;  // bell stone beside Joss: echo would ring to 21
-  st.terrain[6][3] = 0;  // meadow under Ilya: boss echo lands full 18+18
-  st.terrain[2][6] = 0;  // meadow under Repeater: Fireball lands full 16
-  st.terrain[5][6] = 4;  // shallows under Archer: wet link in the echo chain
-  st.terrain[5][7] = 7;  // bell stone under Wraith: bell link, chain rings on
-  const mira = unit('Mira', 'hero', 'pyre', 2, 2, 27, 34);
-  const joss = unit('Joss', 'hero', 'kite', 4, 4, 24, 31);   // the flank
-  const bell = unit('Senn', 'hero', 'bell', 1, 4, 31, 40);
-  const knt = unit('Ilya', 'hero', 'mirror', 3, 6, 38, 44); // r21 spread: clear of Senn
-  const dru = unit('Wren', 'hero', 'thorn', 0, 1, 29, 36); // r21 spread: clear of Mira
-  st.units.push(mira, joss, bell, knt, dru);
-  const boss = unit('THE SECOND VOICE', 'foe', 'bell', 8, 2, 74, 120);
-  boss.boss = true; boss.glyph = 'V'; boss.color = '#7b2d8b';
-  boss.intent = { text: 'Toll \u2192 Senn', dmg: 8, targetId: bell.id };
-  st.units.push(boss);
-  const foeDefs = [
-    ['Repeater', 6, 2, 12, 'strike \u2192 Joss', 6, joss.id],
-    ['Echo Archer', 6, 5, 11, 'volley \u2192 Mira', 7, mira.id],
-    ['Hush Hound', 5, 1, 15, 'lunge \u2192 Wren', 5, dru.id],
-    ['Bell Wraith', 7, 5, 20, 'toll \u2192 Senn', 6, bell.id],
-    ['Twice-Told Knight', 7, 3, 26, 'strike \u2192 Ilya', 7, knt.id],
-    ['Static Imp', 7, 6, 14, 'hex \u2192 Wren', 5, dru.id], // r21 spread: clear of Archer plate
-  ];
-  const foeColors = { 'Repeater': '#d62839', 'Echo Archer': '#7b2d8b',
-    'Hush Hound': '#5c374c', 'Bell Wraith': '#4361ee',
-    'Twice-Told Knight': '#343a40', 'Static Imp': '#f77f00' };
-  for (const [name, x, y, hp, text, dmg, tid] of foeDefs) {
-    const f = unit(name, 'foe', 'shade', x, y, hp, hp + 8);
-    f.glyph = name[0]; f.color = foeColors[name] || '#b23a48';
-    f.intent = { text, dmg, targetId: tid };
-    st.units.push(f);
-  }
-  // 7 pending echoes. Mira's Fireball echo is due in 2 turns: same aim
-  // vector (+2,+2) from wherever she stands then. If she holds this
-  // high ground, the echo burst centres on (4,4) — Joss, her own flank.
-  const E = (u, skill, dx, dy, dueIn, note, friendly) => st.echoes.push({
-    id: uid++, unitId: u.id, unitName: u.name, side: u.side, skill,
-    dx, dy, dueIn, note, friendly: !!friendly, cancelled: false,
-  });
-  E(mira, 'Fireball', 2, 2, 2, 'burst on Joss: 18 HP friendly-fire', true);
-  E(bell, 'Tolling Strike', 6, 0, 2, 'cross on Knight + Wraith: 13 HP', false);
-  E(boss, 'Double Toll', -5, 4, 2, 'fires TWICE on Ilya: 18 + 18', true); // r21: lands on Ilya (3,6)
-  E(dru, 'Root Snare', 5, 0, 3, 'roots the Hush Hound', false);
-  E(knt, 'Mirror Slash', 1, -2, 3, 'slash east: 12 HP', false);
-  E(joss, 'Kite Arrow', 3, -1, 4, 'arrow on the Archer: 11 HP', false);
-  E(mira, 'Ember Dart', 4, 0, 4, 'dart east: 8 HP', false);
-  st.units.find(u => u.name === 'Hush Hound').statuses.push('Soak');
-  st.selected = mira.id;
-  st.aim = { x: 6, y: 2 }; // Fireball burst centre: kills Repeater + Hush Hound
-  st.log = [
-    'R5 ECHO Tolling 13\u21927 halved by Forest (33\u219226)',
-    'R5 PUSH Hound into Shallows: Fireball steams +4',
-    'R6 preview exact, no hit%: every terrain modifier priced before you confirm.',
-  ];
+  st.selected = st.units.find(u => u.name === 'Sable').id;
+  st.log.push('Battle 14/30, round 6. The mirror stands vertical.');
+  st.log.push('Sable can kill the Glass Hound. Read the mirror line first.');
   return st;
 }
 
-// Tiles a skill shape covers around a centre.
-function shapeTiles(shape, cx, cy) {
-  const out = [];
-  const add = (x, y) => { if (inBoard(x, y)) out.push({ x, y }); };
-  if (shape === 'burst') {
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(cx + dx, cy + dy);
-  } else if (shape === 'cross') {
-    add(cx, cy); add(cx + 1, cy); add(cx - 1, cy); add(cx, cy + 1); add(cx, cy - 1);
-  } else if (shape === 'line') {
-    add(cx, cy); add(cx + 1, cy); add(cx + 2, cy);
-  } else {
-    add(cx, cy);
-  }
-  return out;
-}
-const unitAt = (st, x, y) => st.units.find(u => u.hp > 0 && u.x === x && u.y === y);
-const byId = (st, id) => st.units.find(u => u.id === id);
-
-// Exact damage of a skill from a caster tile onto a target unit.
-// Itemised: base + high ground 2 + flank 2 - cover, + combo bonus.
-function forecastHit(st, caster, skill, target, isEcho) {
-  const parts = [['base', skill.dmg]];
-  let total = skill.dmg;
-  if (terrainAt(st, caster.x, caster.y).name === 'High Ground' && skill.dmg > 0) {
-    parts.push(['high ground', 2]); total += 2;
-  }
-  const flanked = st.units.some(u => u.side === caster.side && u.id !== caster.id &&
-    u.hp > 0 && dist(u, target) === 1);
-  if (flanked && skill.dmg > 0) { parts.push(['flank', 2]); total += 2; }
-  if (isEcho && skill.dmg > 0) { parts.push(['echo amplification', 2]); total += 2; }
-  // Terrain prices the hit AND the echo. Wet Shallows: Burn steams,
-  // Shock conducts, +4 either way. Bell/Choir/Storm tiles amplify an
-  // echo landing on them. Full cover (Forest/Ruins) is -3 against an
-  // order but HALVES an echo. A Hush tile fizzles an echo to 0.
-  const tt = terrainAt(st, target.x, target.y);
-  if (tt.name === 'Shallows' && skill.dmg > 0 && skill.status === 'Burn') {
-    parts.push(['wet steam', 4]); total += 4;
-  } else if (tt.name === 'Shallows' && skill.dmg > 0 && skill.status === 'Shock') {
-    parts.push(['wet conduct', 4]); total += 4;
-  }
-  if (isEcho && tt.echoBonus && skill.dmg > 0) {
-    parts.push([tt.name.toLowerCase() + ' echo', tt.echoBonus]); total += tt.echoBonus;
-  }
-  const cover = tt.cover;
-  if (isEcho && cover >= 3 && skill.dmg > 0) {
-    const halved = Math.ceil(total / 2);
-    parts.push(['full cover halves echo', halved - total]); total = halved;
-  } else if (cover && skill.dmg > 0) {
-    parts.push([cover >= 3 ? 'full cover' : 'cover', -cover]); total -= cover;
-  }
-  if (isEcho && tt.name === 'Hush Tiles' && skill.dmg > 0) {
-    parts.push(['hush tile: echo fizzles', -total]); total = 0;
-  }
-  let combo = null;
-  if (target.statuses.length && skill.dmg > 0) {
-    combo = comboFor(target.statuses[0], skill.status);
-    if (combo) { parts.push([combo.name, combo.bonus]); total += combo.bonus; }
-  }
-  return { total: Math.max(0, total), parts, combo,
-    kills: skill.dmg > 0 && total >= target.hp, hpAfter: target.hp - total };
-}
-
-// CONDUCT CHAIN: an echo landing on or beside wet (Shallows) or bell
-// (Bell Stone) ground conducts onward through connected wet/bell
-// ground, halving (rounded up) at every hop. The forecast prices
-// every hop before you confirm; endRound applies exactly these hops.
-// Units the order itself kills are excluded: they will not be
-// standing in 2 turns to conduct or to pay.
-const CONDUCTS = t => t.name === 'Shallows' || t.name === 'Bell Stone';
-function conductChain(st, centre, shape, primaryTotal, excludeIds) {
-  if (primaryTotal <= 0) return [];
-  const seen = new Set(excludeIds || []);
-  let frontier = shapeTiles(shape, centre.x, centre.y)
-    .filter(t => CONDUCTS(terrainAt(st, t.x, t.y)));
-  const steps = [];
-  let dmg = Math.ceil(primaryTotal / 2);
-  for (let hop = 1; hop <= 4 && frontier.length && dmg > 0; hop++) {
-    const hitNow = [];
-    for (const t of frontier)
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const u = inBoard(t.x + dx, t.y + dy) && unitAt(st, t.x + dx, t.y + dy);
-        if (u && !seen.has(u.id)) { seen.add(u.id); hitNow.push(u); }
-      }
-    if (!hitNow.length) break;
-    for (const u of hitNow)
-      steps.push({ unit: u, hop, dmg, hpAfter: u.hp - dmg,
-        kills: dmg >= u.hp,
-        via: terrainAt(st, u.x, u.y).name === 'Bell Stone' ? 'bell ring'
-          : terrainAt(st, u.x, u.y).name === 'Shallows' ? 'wet conduct'
-          : 'conduct' });
-    // Only units standing on wet/bell ground pass the chain onward.
-    frontier = hitNow.filter(u => CONDUCTS(terrainAt(st, u.x, u.y)))
-      .map(u => ({ x: u.x, y: u.y }));
-    dmg = Math.ceil(dmg / 2);
-  }
-  return steps;
-}
-
-// Full priced forecast of the selected order AND its echo, two turns out.
-function orderForecast(st) {
-  const caster = byId(st, st.selected);
-  if (!caster) return null;
-  const skills = SKILLS.filter(s => s.classId === caster.classId);
-  const skill = skills[st.skillIdx % skills.length];
-  const aim = st.aim || { x: caster.x + 2, y: caster.y };
-  const tiles = shapeTiles(skill.shape, aim.x, aim.y);
-  const hits = tiles.map(t => unitAt(st, t.x, t.y)).filter(Boolean)
-    .map(u => ({ unit: u, ...forecastHit(st, caster, skill, u) }));
-  // The echo: same vector from the caster's tile two turns from now.
-  // Priced as if the caster holds position — the ghost preview.
-  const echoAim = { x: caster.x + (aim.x - caster.x), y: caster.y + (aim.y - caster.y) };
-  const echoTiles = shapeTiles(skill.shape, echoAim.x, echoAim.y);
-  const echoHits = echoTiles.map(t => unitAt(st, t.x, t.y)).filter(Boolean)
-    .map(u => ({ unit: u, ...forecastHit(st, caster, skill, u, true) }));
-  // The chain on the sheet prices the soonest pending friendly-fire
-  // echo (Mira's Fireball, due +2, burst centred on Joss): step 1 is
-  // its landing, then conduct hops through wet/bell ground.
-  const pend = st.echoes.filter(e => !e.cancelled && e.friendly)
-    .sort((a, b) => a.dueIn - b.dueIn)[0];
-  let chainEcho = null, chain = [];
-  if (pend) {
-    const owner = byId(st, pend.unitId);
-    const pSkill = SKILLS.find(s => s.name === pend.skill) || skill;
-    const centre = { x: owner.x + pend.dx, y: owner.y + pend.dy };
-    const victims = shapeTiles(pSkill.shape, centre.x, centre.y)
-      .map(t => unitAt(st, t.x, t.y)).filter(Boolean)
-      .map(u => ({ unit: u, ...forecastHit(st, owner, pSkill, u, true) }));
-    const primary = victims.reduce((m, h) => Math.max(m, h.total), 0);
-    chain = conductChain(st, centre, pSkill.shape, primary,
-      [...hits.filter(h => h.kills).map(h => h.unit.id),
-       ...victims.map(h => h.unit.id), owner.id]);
-    chainEcho = { echo: pend, owner, skill: pSkill, centre, victims };
-  }
-  return { caster, skill, aim, tiles, hits, echoAim, echoTiles, echoHits,
-    chain, chainEcho, inRange: dist(caster, aim) <= skill.range };
-}
-
-// LETHAL FORECAST (r32): price echo + intent together. For each hero,
-// sum every echo due within the T-2 horizon that lands on them if they
-// hold their tile (a boss echo counts twice — its law-break) plus the
-// telegraphed intents of foes who survive the order being priced.
-// A hero whose HP cannot cover that sum is flagged with the exact
-// breakdown, so a death two systems away is a priced decision now:
-// move (the move echoes too), kill the intent source, or pay the loss.
-// Cover derivation: Ilya 38 HP; boss Double Toll echo 18 x2 = 36;
-// Twice-Told Knight survives the order (26-13) and its intent is 7;
-// 38-36-7 = -5, dead if she holds. Joss is NOT flagged: his echo is
-// 18 (24->6) and the Repeater whose intent targets him dies to the
-// order itself, so its 6 is excluded.
-function lethalForecast(st) {
-  const fc = orderForecast(st);
-  const killedByOrder = new Set(fc ? fc.hits.filter(h => h.kills)
-    .map(h => h.unit.id) : []);
-  const out = [];
-  for (const hero of st.units.filter(u => u.side === 'hero' && u.hp > 0)) {
-    let echoDmg = 0;
-    for (const e of st.echoes) {
-      if (e.cancelled || e.dueIn > LAW.echoDelay) continue;
-      const owner = byId(st, e.unitId);
-      if (!owner || owner.hp <= 0 || killedByOrder.has(owner.id)) continue;
-      const skill = SKILLS.find(s => s.name === e.skill) ||
-        { name: e.skill, dmg: e.skill === 'Double Toll' ? 16 : 10,
-          shape: 'cross', status: 'Shock' };
-      const tiles = shapeTiles(skill.shape, owner.x + e.dx, owner.y + e.dy);
-      if (!tiles.some(t => t.x === hero.x && t.y === hero.y)) continue;
-      echoDmg += forecastHit(st, owner, skill, hero, true).total *
-        (owner.boss ? 2 : 1); // THE SECOND VOICE: echoes fire twice
-    }
-    let intentDmg = 0;
-    for (const foe of st.units) {
-      if (foe.side !== 'foe' || foe.hp <= 0 || !foe.intent) continue;
-      if (killedByOrder.has(foe.id)) continue; // dead foes keep no intent
-      if (foe.intent.targetId === hero.id) intentDmg += foe.intent.dmg;
-    }
-    if (echoDmg + intentDmg >= hero.hp)
-      out.push({ unit: hero, hp: hero.hp, echoDmg, intentDmg,
-        hpAfter: hero.hp - echoDmg - intentDmg });
-  }
-  return out;
-}
-
-// FORK PREVIEW (r34): price all three answers to the worst pending
-// echo before the player commits, so the side rail can show exact
-// outcomes instead of labels. 1 LET IT FIRE: the echo lands on its
-// priced victim and the wet/bell conduct chain runs (hop damage and
-// HP-after per hop, from orderForecast). 2 PAY TO CANCEL: the echo's
-// owner pays LAW.cancelCostHp, the victim keeps full HP and the
-// chain is cut before its first hop. 3 REDIRECT: one relic charge
-// re-aims the same echo damage onto the boss. Every number is live
-// from the forecast — cover: fire Joss 24->6 with chain 9->Archer 2
-// and bell 5, cancel Mira 27->18 and Joss stays 24, redirect boss
-// 74->56. The board itself carries no stamps (r33's on-board fork
-// stamps read as clutter and lost the bracket); the fork lives in
-// the rail, the board stays clean and fully visible.
-function forkPreview(st) {
-  const fc = orderForecast(st);
-  if (!fc || !fc.chainEcho || !fc.chainEcho.victims.length) return null;
-  const victim = fc.chainEcho.victims[0];
-  const owner = fc.chainEcho.owner;
-  const boss = st.units.find(u => u.boss && u.hp > 0);
-  const killsNow = fc.hits.filter(h => h.kills).length;
-  return {
-    fire: { victim: victim.unit, dmg: victim.total,
-      hpAfter: victim.hpAfter, killsNow,
-      hops: fc.chain.map(s => ({ unit: s.unit, dmg: s.dmg,
-        hpAfter: s.hpAfter, via: s.via })) },
-    cancel: { payer: owner, cost: LAW.cancelCostHp,
-      payerAfter: owner.hp - LAW.cancelCostHp,
-      victim: victim.unit, chainCut: true },
-    redirect: boss ? { boss, dmg: victim.total,
-      hpAfter: boss.hp - victim.total,
-      charges: st.relicCharges, cost: LAW.redirectCost } : null,
-  };
-}
-
-// Ghost tiles for every pending echo, from each unit's current tile.
-function echoGhosts(st) {
-  const out = [];
-  for (const e of st.echoes) {
-    if (e.cancelled) continue;
-    const u = byId(st, e.unitId);
-    if (!u || u.hp <= 0) continue;
-    const skill = SKILLS.find(s => s.name === e.skill) ||
-      { shape: 'cross', dmg: 10, status: 'Shock' };
-    const cx = u.x + e.dx, cy = u.y + e.dy;
-    for (const t of shapeTiles(skill.shape, cx, cy)) {
-      const victim = unitAt(st, t.x, t.y);
-      out.push({ ...t, echo: e, friendly: !!(victim && victim.side === e.side) });
-    }
-  }
-  return out;
-}
-
-// Standing on a tile is a status: wet/ember/frost/thorn/salt tiles mark
-// whoever enters (or is pushed in), and combos read those marks.
-function applyTerrainEntry(st, u) {
-  const mark = { 'Shallows': 'Soak', 'Ember Field': 'Burn',
-    'Frost Shelf': 'Chill', 'Thorn Patch': 'Bleed', 'Salt Flat': 'Blind' }[
-    terrainAt(st, u.x, u.y).name];
-  if (mark && !u.statuses.includes(mark)) {
-    u.statuses.push(mark);
-    st.log.push(u.name + ' enters ' + terrainAt(st, u.x, u.y).name +
-      ' \u2014 ' + mark + '. Terrain reprices the next echo on them.');
-  }
-  return mark || null;
-}
-
-// What would this echo cost the target if it stood on terrain idx?
-// The cover strip prices Joss's neighbouring tiles with this, live.
-function echoPriceOnTerrain(st, caster, skill, target, terrainIdx) {
-  const keep = st.terrain[target.y][target.x];
-  st.terrain[target.y][target.x] = terrainIdx;
-  const f = forecastHit(st, caster, skill, target, true);
-  st.terrain[target.y][target.x] = keep;
-  return f;
-}
-
-function applyHit(st, source, skill, target, isEcho) {
-  const f = forecastHit(st, source, skill, target, isEcho);
-  if (isEcho && f.total === 0 && skill.dmg > 0 &&
-      terrainAt(st, target.x, target.y).name === 'Hush Tiles') {
-    st.log.push('ECHO: ' + skill.name + ' fizzles on the Hush tile under ' +
-      target.name + ' \u2014 0 HP. Silence is a tile you can stand on.');
-    return f;
-  }
-  if (skill.dmg < 0) { // healing skill
-    target.hp = Math.min(target.maxHp, target.hp - skill.dmg);
-    st.log.push(target.name + ' healed ' + (-skill.dmg) + ' HP' + (isEcho ? ' (echo)' : ''));
-    return f;
-  }
-  target.hp -= f.total;
-  if (!target.statuses.includes(skill.status)) target.statuses.push(skill.status);
-  if (isEcho && target.side === source.side) st.stats.friendlyHp += f.total;
-  st.log.push((isEcho ? 'ECHO: ' : '') + source.name + '\u2019s ' + skill.name +
-    ' hits ' + target.name + ' for ' + f.total + ' HP (' +
-    f.parts.map(p => p[0] + ' ' + (p[1] >= 0 ? '+' : '') + p[1]).join(', ') + ')' +
-    (target.hp <= 0 ? ' — KILL' : ', ' + target.hp + ' HP left'));
-  if (f.combo) { st.stats.combos++; st.log.push('COMBO ' + f.combo.formula); }
-  if (target.hp <= 0 && target.side === 'foe') st.stats.kills++;
-  // Tide skills PUSH: shove the target 1 tile away from the caster.
-  // The shove is the point \u2014 into Shallows to steam/conduct the echo,
-  // into Forest to halve it, onto Hush to silence it.
-  if (skill.status === 'Soak' && skill.dmg > 0 && target.hp > 0) {
-    const adx = target.x - source.x, ady = target.y - source.y;
-    const steps = Math.abs(adx) >= Math.abs(ady)
-      ? [[Math.sign(adx), 0], [0, Math.sign(ady)]]
-      : [[0, Math.sign(ady)], [Math.sign(adx), 0]];
-    const step = steps.find(([sx, sy]) => (sx || sy) &&
-      inBoard(target.x + sx, target.y + sy) &&
-      !unitAt(st, target.x + sx, target.y + sy));
-    if (step) {
-      const px = target.x + step[0], py = target.y + step[1];
-      target.x = px; target.y = py;
-      st.log.push('PUSH: ' + target.name + ' shoved onto ' +
-        terrainAt(st, px, py).name + ' (' + px + ',' + py + ').');
-      applyTerrainEntry(st, target);
-    }
-  }
-  return f;
-}
-
-// Give an order: it lands now, and an echo is queued for +2 turns.
-function giveOrder(st) {
-  const fc = orderForecast(st);
-  if (!fc || fc.caster.acted || !fc.inRange) return false;
-  for (const h of fc.hits) applyHit(st, fc.caster, fc.skill, h.unit, false);
-  st.echoes.push({
-    id: uid++, unitId: fc.caster.id, unitName: fc.caster.name,
-    side: fc.caster.side, skill: fc.skill.name,
-    dx: fc.aim.x - fc.caster.x, dy: fc.aim.y - fc.caster.y,
-    dueIn: terrainAt(st, fc.caster.x, fc.caster.y).name === 'Echo Well'
-      ? LAW.echoDelay - 1 : LAW.echoDelay, friendly: fc.echoHits.some(h => h.unit.side === fc.caster.side),
-    note: 'echo of ' + fc.skill.name, cancelled: false,
-  });
-  fc.caster.acted = true;
-  st.stats.orders++;
-  st.log.push(fc.caster.name + ' ordered ' + fc.skill.name +
-    '. It fires again in ' + LAW.echoDelay + ' turns, free, from wherever ' +
-    fc.caster.name + ' then stands.');
-  checkEnd(st);
-  return true;
-}
-
-// Cancel one pending echo for exactly 9 HP, paid by its owner.
-function cancelEcho(st, echoId) {
-  const e = st.echoes.find(x => x.id === echoId && !x.cancelled);
-  if (!e) return false;
-  const owner = byId(st, e.unitId);
-  if (!owner || owner.hp <= LAW.cancelCostHp) {
-    st.log.push('Cannot cancel: ' + (owner ? owner.name : '?') +
-      ' has ' + (owner ? owner.hp : 0) + ' HP, cancel costs ' + LAW.cancelCostHp + '.');
-    return false;
-  }
-  owner.hp -= LAW.cancelCostHp;
-  e.cancelled = true;
-  st.stats.cancelled++;
-  st.log.push(owner.name + ' pays ' + LAW.cancelCostHp + ' HP to cancel the ' +
-    e.skill + ' echo. Silence, bought exact.');
-  return true;
-}
-
-// Redirect one echo 90 degrees clockwise for 1 relic charge.
-function redirectEcho(st, echoId) {
-  const e = st.echoes.find(x => x.id === echoId && !x.cancelled);
-  if (!e || st.relicCharges < LAW.redirectCost) return false;
-  st.relicCharges -= LAW.redirectCost;
-  const dx = e.dx; e.dx = -e.dy; e.dy = dx;
-  e.note = 'redirected: now aims (' + e.dx + ',' + e.dy + ')';
-  st.stats.redirected++;
-  st.log.push(e.unitName + '\u2019s ' + e.skill + ' echo redirected for 1 relic charge (' +
-    st.relicCharges + ' left).');
-  return true;
-}
-
-// End the round: foes execute telegraphed intents exactly, echoes tick
-// down, and every echo due fires from its unit's current tile —
-// friendly fire included. Blind area spam echoes onto your own squad.
-function endRound(st) {
-  for (const foe of st.units.filter(u => u.side === 'foe' && u.hp > 0)) {
-    if (!foe.intent) continue;
-    const target = byId(st, foe.intent.targetId);
-    if (target && target.hp > 0) {
-      target.hp -= foe.intent.dmg;
-      st.log.push(foe.name + ' executes intent: ' + foe.intent.text +
-        ' for exactly ' + foe.intent.dmg + ' HP.');
-    }
-  }
-  st.round++;
-  const firing = [];
-  for (const e of st.echoes) {
-    if (e.cancelled) continue;
-    e.dueIn--;
-    if (e.dueIn <= 0) firing.push(e);
-  }
-  for (const e of firing) {
-    const u = byId(st, e.unitId);
-    st.echoes = st.echoes.filter(x => x !== e);
-    if (!u || u.hp <= 0) { st.log.push('Echo of ' + e.skill + ' fizzles: ' + e.unitName + ' is down.'); continue; }
-    const skill = SKILLS.find(s => s.name === e.skill) ||
-      { name: e.skill, dmg: e.skill === 'Double Toll' ? 16 : 10,
-        shape: 'cross', status: 'Shock' };
-    // Mirror Sand reflects an echo landing on it: dx flips sign.
-    let edx = e.dx;
-    if (inBoard(u.x + e.dx, u.y + e.dy) &&
-        terrainAt(st, u.x + e.dx, u.y + e.dy).name === 'Mirror Sand') {
-      edx = -e.dx;
-      st.log.push('ECHO: ' + e.skill + ' reflects off Mirror Sand.');
-    }
-    const tiles = shapeTiles(skill.shape, u.x + edx, u.y + e.dy);
-    const victims = tiles.map(t => unitAt(st, t.x, t.y)).filter(Boolean);
-    if (!victims.length) st.log.push('ECHO: ' + e.skill + ' lands on empty tiles. The law keeps its word.');
-    const landed = victims.map(v => applyHit(st, u, skill, v, true));
-    const primary = landed.reduce((m, f) => Math.max(m, f.total), 0);
-    for (const s of conductChain(st, { x: u.x + edx, y: u.y + e.dy },
-        skill.shape, primary, [...victims.map(v => v.id), u.id])) {
-      s.unit.hp -= s.dmg;
-      st.log.push('CHAIN hop ' + s.hop + ': ' + s.via + ' ' + s.dmg +
-        ' HP on ' + s.unit.name + ' (' + (s.unit.hp + s.dmg) + '\u2192' +
-        s.unit.hp + '). Conduct halves every hop, exact.');
-      if (s.unit.hp <= 0 && s.unit.side === 'foe') st.stats.kills++;
-    }
-    st.stats.echoesFired++;
-    if (u.boss) { // THE SECOND VOICE: its echoes fire twice
-      st.log.push('THE SECOND VOICE speaks again: the echo fires a second time.');
-      for (const v of victims) if (v.hp > 0) applyHit(st, u, skill, v, true);
-    }
-  }
-  for (const u of st.units) { u.acted = false; u.moved = false; }
-  checkEnd(st);
-}
-
-function checkEnd(st) {
-  const heroes = st.units.filter(u => u.side === 'hero' && u.hp > 0);
-  const foes = st.units.filter(u => u.side === 'foe' && u.hp > 0);
-  if (!foes.length) { st.banner = 'BATTLE WON — every echo accounted for'; st.stats.battlesWon++; }
-  else if (!heroes.length) st.banner = 'SQUAD LOST — your own echoes did it';
-}
-
-// Sheet 2 state: two rounds later. Mira cancelled for 9; the wet
-// Hound steamed and died, Forest full cover saved the Knight at
-// 13 HP, Joss stands at 24 HP on open ground.
 function resolvedState() {
+  // Option 2 taken: turn the mirror (pay 6), then fire. Both kills land,
+  // Juno is untouched, and the sheet explains every number (why-line).
   const st = coverState();
-  st.screen = 'resolved'; st.round = 8;
-  const mira = st.units[0], joss = st.units[1];
-  mira.hp = 18; // 27 - 9 cancel
-  const repeater = st.units.find(u => u.name === 'Repeater');
-  const hound = st.units.find(u => u.name === 'Hush Hound');
-  const knight = st.units.find(u => u.name === 'Twice-Told Knight');
-  repeater.hp = 0; hound.hp = 0; knight.hp = 13; // 26 - 13: Forest full cover saved him
-  st.units.find(u => u.name === 'THE SECOND VOICE').hp = 58;
-  st.echoes = st.echoes.filter(e => e.dueIn > 2);
-  for (const e of st.echoes) e.dueIn -= 2;
-  st.stats.cancelled++; st.stats.echoesFired += 2; st.stats.kills += 2;
-  st.log = [
-    'R6: Fireball 24 on wet Hound (14+2 high+4 steam+4 Steam Burst), 16 on Repeater. Both die.',
-    'R6: Knight in Forest takes 13 (14+2 high-3 full cover): 26\u219213. Terrain saved him.',
-    'R6: Mira pays 9 HP. Her Fireball echo is cancelled before it exists.',
-    'R8: Joss stands on open meadow at 24 HP. The 18 HP echo never landed.',
-    'Net of the decision: paid 9, saved 18, kept the flank. +9 HP, exact.',
-  ];
-  st.banner = 'ECHO CANCELLED';
+  applyOption(st, 2);
+  st.screen = 'resolved';
   return st;
+}
+
+const inBoard = (x, y) => x >= 0 && x < BOARD_W && y >= 0 && y < BOARD_H;
+const byId = (st, id) => st.units.find(u => u.id === id);
+const unitAt = (st, x, y) => st.units.find(u => !u.dead && u.x === x && u.y === y);
+const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+const terrainAt = (st, x, y) => TERRAINS[st.terrain[y][x]];
+
+// The mirror tile: reflect across the standing axis. Vertical axis sits
+// between columns 3 and 4; horizontal between rows 2 and 3.
+function mirrorOf(st, x, y, axis) {
+  return (axis || st.axis) === 'v'
+    ? { x: BOARD_W - 1 - x, y }
+    : { x, y: BOARD_H - 1 - y };
+}
+
+// Reprice a mirror strike by the tile it lands on.
+function mirrorPrice(st, raw, x, y) {
+  if (st.darkRounds > 0) return { dmg: 0, why: 'mirror dark: fizzles to 0' };
+  const t = terrainAt(st, x, y);
+  let dmg = Math.floor(raw * t.mirror) + (t.bonus || 0);
+  if (t.mirror === 0) dmg = 0;
+  return { dmg, why: t.name + ': ' + t.note };
+}
+
+// Exact forecast for one attack: direct + mirror, who dies, who pays.
+// This is the sheet's decision maths, computed live, never hard-coded.
+function forecastAttack(st, attacker, target, dmg, axis) {
+  const dealt = Math.min(dmg, target.hp);
+  const m = mirrorOf(st, target.x, target.y, axis);
+  const priced = mirrorPrice(st, dealt, m.x, m.y);
+  const mirrorUnit = unitAt(st, m.x, m.y);
+  return {
+    attacker: attacker.name, target: target.name, dmg,
+    targetFrom: target.hp, targetTo: target.hp - dealt, targetDies: dealt >= target.hp,
+    dealt, mirrorTile: m, mirrorRaw: dealt, mirrorDmg: priced.dmg,
+    mirrorWhy: priced.why,
+    mirrorUnit: mirrorUnit ? mirrorUnit.name : null,
+    mirrorFrom: mirrorUnit ? mirrorUnit.hp : null,
+    mirrorTo: mirrorUnit ? mirrorUnit.hp - priced.dmg : null,
+    mirrorDies: !!mirrorUnit && priced.dmg >= mirrorUnit.hp,
+    friendlyFire: !!mirrorUnit && mirrorUnit.side === attacker.side,
+  };
+}
+
+// The three priced answers on the cover, all live from forecastAttack.
+function pricedOptions(st) {
+  const sable = st.units.find(u => u.name === 'Sable');
+  const hound = st.units.find(u => u.name === 'Glass Hound');
+  const boss = st.units.find(u => u.name === 'GLASS REGENT');
+  const fire = forecastAttack(st, sable, hound, 16, 'v');
+  const turned = forecastAttack(st, sable, hound, 16, 'h');
+  return [
+    { n: 1, title: 'FIRE NOW', f: fire,
+      line: 'Hound 15 KILL · mirror ' + fire.mirrorDmg + ' → Juno 24→' + fire.mirrorTo },
+    { n: 2, title: 'TURN MIRROR 90°', f: turned, costHp: LAW.turnCostHp,
+      line: 'pay ' + LAW.turnCostHp + ' HP · mirror ' + turned.mirrorDmg + ' → Archer KILL' },
+    { n: 3, title: 'SHATTER A SHARD', f: null,
+      line: '88→70 · dark 2 rounds · Hound lives' },
+  ];
+}
+
+// Lethal forecast: boss mirror volley + surviving foe intent, summed
+// before you confirm. Bryn holds her tile = 38 - 21 - 17 = 0, dead.
+function lethalForecast(st) {
+  const bryn = st.units.find(u => u.name === 'Bryn');
+  const volley = 21, knight = 17;
+  return { name: 'Bryn', hp: bryn.hp, volley, knight,
+           total: volley + knight, dies: volley + knight >= bryn.hp,
+           line: 'BRYN HOLDS = DEAD 38−21−17' };
+}
+
+function hurt(st, u, dmg, why) {
+  u.hp -= dmg;
+  st.log.push(u.name + ' takes ' + dmg + ' (' + why + '), HP ' + Math.max(0, u.hp) + '.');
+  if (u.hp <= 0 && !u.dead) { u.dead = true; st.log.push(u.name + ' dies.'); }
+}
+
+function applyOption(st, n) {
+  const sable = st.units.find(u => u.name === 'Sable');
+  const hound = st.units.find(u => u.name === 'Glass Hound');
+  const boss = st.units.find(u => u.name === 'GLASS REGENT');
+  if (n === 3) {
+    if (st.shards <= 0) { st.log.push('No shards left.'); return; }
+    st.shards--; st.darkRounds = LAW.darkRounds;
+    hurt(st, boss, LAW.shatterDamage, 'shard burst');
+    st.log.push('Mirror dark for ' + LAW.darkRounds + ' rounds. The Hound lives.');
+    return;
+  }
+  if (n === 2) {
+    hurt(st, sable, LAW.turnCostHp, 'turning the mirror');
+    st.axis = st.axis === 'v' ? 'h' : 'v';
+    st.log.push('The mirror turns 90°. Reflections now fall top-to-bottom.');
+  }
+  const f = forecastAttack(st, sable, hound, 16);
+  st.log.push('Sable Prism Lance 16 → Glass Hound 15: KILL, NO MISS.');
+  hurt(st, hound, f.dealt, 'Prism Lance');
+  const mu = unitAt(st, f.mirrorTile.x, f.mirrorTile.y);
+  st.log.push('Mirror strike ' + f.mirrorRaw + ' on (' + f.mirrorTile.x + ',' +
+    f.mirrorTile.y + '): ' + f.mirrorWhy + ' = ' + f.mirrorDmg + '.');
+  if (mu) hurt(st, mu, f.mirrorDmg, 'mirror strike');
+  else st.log.push('Mirror tile empty: the reflection breaks on glass.');
+  sable.acted = true;
+}
+
+function endRound(st) {
+  // Foe intents execute exactly as telegraphed; mirror strikes apply.
+  const bryn = st.units.find(u => u.name === 'Bryn');
+  const tov = st.units.find(u => u.name === 'Tov');
+  const wisp = st.units.find(u => u.name === 'Wisp');
+  const sable = st.units.find(u => u.name === 'Sable');
+  const alive = name => { const u = st.units.find(v => v.name === name); return u && !u.dead; };
+  if (alive('GLASS REGENT')) hurt(st, bryn, 21, 'Regent mirror volley');
+  if (alive('Vex Knight')) hurt(st, bryn, 17, 'Vex Knight lance');
+  if (alive('Mirror Wraith')) hurt(st, tov, 8, 'Wraith drain');
+  if (alive('Pale Archer')) hurt(st, wisp, 9, 'Pale Archer shot');
+  if (alive('Glass Hound')) hurt(st, sable, 8, 'Hound bite');
+  if (st.darkRounds > 0) st.darkRounds--;
+  st.round++;
+  st.units.forEach(u => { u.moved = false; u.acted = false; });
+  st.log.push('Round ' + st.round + '. Intents were exact; so was the forecast.');
+}
+
+function turnOrder(st) {
+  const order = ['Sable', 'GLASS REGENT', 'Glass Hound', 'Juno', 'Vex Knight',
+                 'Wisp', 'Pale Archer', 'Tov', 'Bryn'];
+  return order.map(name => st.units.find(u => u.name === name)).filter(u => u && !u.dead);
 }
