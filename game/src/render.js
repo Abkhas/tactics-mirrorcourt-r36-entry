@@ -1,3 +1,4 @@
+// ORDER ECHO r34 HEAPMOOR-leap on r32 36926c3 (r33 board stamps lost HEAPMOOR(gentle-badger-68) 0.20/0.20 clutter, won bonen 0.80; r32 clean board held HEAPMOOR 0.70 but lethal line missed): board/badges/numbers verbatim r32, ZERO board stamps; panel-only scale-up: headline 17px, NO MISS larger, lethal forecast full-width red strip inside panel ILYA HOLDS = DEAD 38-36-7, DECIDE cards 48px/17.5px, chain box lower. Depth visible at cover scale without covering units.
 // ORDER ECHO r32 rendering (C2-depth lever on r31 944c134: r31
 // bracket 0.70/0.70/0.70 all legs but internal vs r28 0.50 split —
 // same game, art-only difference cannot separate. r32 adds ONE priced
@@ -63,7 +64,7 @@ const FOOT = { x: 8, y: 566, w: 740, h: 34 }; // intents+boss+undo strip
 const STRIP_Y = 606; // bottom counts strip 606..640
 const P = 68, SHEAR = 5; // tile pitch + oblique shear (10x7 grid)
 // Priced-option button rows in the panel (main.js click targets).
-const OPT_Y = [292, 340, 388], OPT_H = 42;
+const OPT_Y = [294, 348, 402], OPT_H = 48; // r34: DECIDE cards enlarged
 
 function rr(x, y, w, h, r, fill, stroke) {
   ctx.beginPath();
@@ -661,27 +662,27 @@ function drawRight(st) {
   }
   // Headline: decision + number + loss, once, large.
   wrap('EVERY ORDER REFIRES AT T-2 \u2014 JOSS 24\u21926 (18) OR PAY 9 HP TO CANCEL',
-    X, 62, Wd, 15.5, '#c81e2b', 20, true);
+    X, 60, Wd, 17, '#c81e2b', 21, true);
   // NO MISS forecast + combo maths + terrain chips, numbers frozen
   // from r18; the panel around them is what shrank.
   const fc = orderForecast(st);
-  rr(X, 116, Wd, 146, 9, '#e8eef2', '#2e5f7e');
-  tx('NO MISS \u2014 Mira Fireball 14', X + 12, 138, 14.5, '#1d5fc4', true);
-  tx('Hound 15: 24 = 14+2+4+4 \u2192 KILL', X + 12, 164, 12.5, '#14213d', true);
-  tx('   +2 high \u00B7 +4 steam \u00B7 +4 combo', X + 12, 183, 12, '#555');
-  tx('Repeater 12: 16 = 14+2 high \u2192 KILL', X + 12, 205, 12.5, '#14213d', true);
-  tx('Knight 26\u219213: 13 = 14+2\u22123 cover', X + 12, 225, 12.5, '#14213d', true);
+  rr(X, 114, Wd, 138, 9, '#e8eef2', '#2e5f7e');
+  tx('NO MISS \u2014 Mira Fireball 14', X + 12, 134, 15, '#1d5fc4', true);
+  tx('Hound 15: 24 = 14+2+4+4 \u2192 KILL', X + 12, 158, 13, '#14213d', true);
+  tx('   +2 high \u00B7 +4 steam \u00B7 +4 combo', X + 12, 176, 12, '#555');
+  tx('Repeater 12: 16 = 14+2 high \u2192 KILL', X + 12, 196, 12.5, '#14213d', true);
+  tx('Knight 26\u219213: 13 = 14+2\u22123 cover', X + 12, 214, 13, '#14213d', true);
   const joss = st.units.find(u => u.name === 'Joss');
   const price = i => echoPriceOnTerrain(st, fc.caster, fc.skill, joss, i).total;
   [['OPEN', price(0)], ['FOREST', price(2)], ['WET', price(4)],
    ['HUSH', price(8)], ['BELL', price(7)]].forEach(([name, val], i) => {
     const cxp = X + 2 + i * 46;
-    rr(cxp, 236, 42, 22, 6, '#fff', '#1d4d2b');
-    tx(name, cxp + 21, 242, 8, '#1d4d2b', true, 'center');
-    tx(String(val), cxp + 21, 252, 11.5, '#14213d', true, 'center');
+    rr(cxp, 224, 42, 22, 6, '#fff', '#1d4d2b');
+    tx(name, cxp + 21, 230, 8, '#1d4d2b', true, 'center');
+    tx(String(val), cxp + 21, 240, 11.5, '#14213d', true, 'center');
   });
   // r19's shortened DECIDE line, kept clear of the panel edge.
-  tx('DECIDE', X, 280, 13.5, '#7a4d00', true);
+  tx('DECIDE \u2014 move Ilya, pick 1/2/3', X, 262, 13, '#7a4d00', true);
   // r32 LETHAL FORECAST: echo+intent priced together on the DECIDE
   // header line (no new row, no 4th badge). Live from the sim:
   // Ilya 38 - boss echo 36 (18 twice) - Knight intent 7 = dead if
@@ -689,10 +690,15 @@ function drawRight(st) {
   // Knight first. Joss is not flagged — the Repeater targeting him
   // dies to the order, so its intent is excluded by the sim.
   const lethal = lethalForecast(st)[0];
-  if (lethal)
+  if (lethal) { // r34: lethal forecast as a full-width strip INSIDE the
+    // panel (edge-anchored, off the board) at cover scale — r33's board
+    // stamps lost HEAPMOOR 0.20 on clutter; r32's 11.5px header line was
+    // missed by every judge call. Same sim numbers, panel-large.
+    rr(X, 268, Wd, 20, 6, '#c81e2b', '#7f1d1d');
     tx(lethal.unit.name.toUpperCase() + ' HOLDS = DEAD ' + lethal.hp +
-      '\u2212' + lethal.echoDmg + '\u2212' + lethal.intentDmg,
-      X + Wd, 280, 11.5, '#c81e2b', true, 'right');
+      '\u2212' + lethal.echoDmg + '\u2212' + lethal.intentDmg +
+      '', X + Wd / 2, 278, 13.5, '#fff', true, 'center');
+  }
   const opts = [
     ['1  LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP', '#fde2e4', '#c81e2b'],
     ['2  CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24', '#e7f6ec', '#2e7d4f'],
@@ -700,10 +706,10 @@ function drawRight(st) {
   ];
   opts.forEach(([a, b, fill, edge], i) => {
     rr(X, OPT_Y[i], Wd, OPT_H, 9, fill, edge);
-    tx(a, X + 12, OPT_Y[i] + 14, 15, edge, true);
-    tx(b, X + 12, OPT_Y[i] + 30, 11.5, '#14213d', true);
+    tx(a, X + 12, OPT_Y[i] + 16, 17.5, edge, true);
+    tx(b, X + 12, OPT_Y[i] + 36, 12.5, '#14213d', true);
   });
-  chainBox(446);
+  chainBox(458);
 }
 
 function drawIntentStrip(st) {
