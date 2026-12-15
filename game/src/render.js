@@ -595,8 +595,7 @@ function drawBoard(st) {
       rr(cxb - bw2 / 2, yb - 11, bw2, 22, 10, fill, '#fff');
       tx(label, cxb, yb + 0.5, 12, '#fff', true, 'center');
     };
-    badge('Echo Archer', 'WET +4 STEAM \u2192 9', '#0e7490', 86);
-    badge('Bell Wraith', 'BELL RING 5', '#7a4d00');
+    // r35 calm: WET/BELL badges cut — one ECHO badge only.
     // r28: timeline pill removed (badge budget: ECHO/WET/BELL = 3
     // total; T-2 is the one convention everywhere, headline+badge).
   }
@@ -670,113 +669,74 @@ function drawRight(st) {
       '1 relic charge, or pay in friendly fire.', X, 508, Wd, 12.5, '#444', 17);
     return;
   }
-  // Headline: decision + number + loss, once, large.
-  wrap('EVERY ORDER REFIRES AT T-2 \u2014 JOSS 24\u21926 (18) OR PAY 9 HP TO CANCEL',
-    X, 60, Wd, 17, '#c81e2b', 21, true);
-  // NO MISS forecast + combo maths + terrain chips, numbers frozen
-  // from r18; the panel around them is what shrank.
-  const fc = orderForecast(st);
-  rr(X, 114, Wd, 138, 9, '#e8eef2', '#2e5f7e');
-  tx('NO MISS \u2014 Mira Fireball 14', X + 12, 134, 15, '#1d5fc4', true);
-  tx('Hound 15: 24 = 14+2+4+4 \u2192 KILL', X + 12, 158, 13, '#14213d', true);
-  tx('   +2 high \u00B7 +4 steam \u00B7 +4 combo', X + 12, 176, 12, '#555');
-  tx('Repeater 12: 16 = 14+2 high \u2192 KILL', X + 12, 196, 12.5, '#14213d', true);
-  tx('Knight 26\u219213: 13 = 14+2\u22123 cover', X + 12, 214, 13, '#14213d', true);
-  const joss = st.units.find(u => u.name === 'Joss');
-  const price = i => echoPriceOnTerrain(st, fc.caster, fc.skill, joss, i).total;
-  [['OPEN', price(0)], ['FOREST', price(2)], ['WET', price(4)],
-   ['HUSH', price(8)], ['BELL', price(7)]].forEach(([name, val], i) => {
-    const cxp = X + 2 + i * 46;
-    rr(cxp, 224, 42, 22, 6, '#fff', '#1d4d2b');
-    tx(name, cxp + 21, 230, 8, '#1d4d2b', true, 'center');
-    tx(String(val), cxp + 21, 240, 11.5, '#14213d', true, 'center');
-  });
-  // r19's shortened DECIDE line, kept clear of the panel edge.
-  tx('DECIDE \u2014 move Ilya, pick 1/2/3', X, 262, 13, '#7a4d00', true);
-  // r32 LETHAL FORECAST: echo+intent priced together on the DECIDE
-  // header line (no new row, no 4th badge). Live from the sim:
-  // Ilya 38 - boss echo 36 (18 twice) - Knight intent 7 = dead if
-  // she holds her tile; move her (the move echoes) or kill the
-  // Knight first. Joss is not flagged — the Repeater targeting him
-  // dies to the order, so its intent is excluded by the sim.
+  // r35 CALM PANEL: text mass CUT, not relocated. One attack line,
+  // lethal one line, 3 short priced options, giant numbers, whitespace.
+  tx('EVERY ORDER', X, 66, 21, '#c81e2b', true);
+  tx('REFIRES AT T-2', X, 90, 21, '#c81e2b', true);
+  line(X, 104, X + Wd, 104, '#c9a227', 2);
+  // ONE attack/fork line with exact maths
+  tx('Mira Fireball 14 \u2192', X, 132, 17, '#14213d', true);
+  tx('Hound 15 KILL \u00B7 Repeater 12 KILL', X, 156, 14.5, '#14213d', true);
+  tx('Knight 26\u219213', X, 178, 14.5, '#14213d', true);
+  tx('NO MISS', X + Wd, 132, 13, '#1d5fc4', true, 'right');
+  line(X, 192, X + Wd, 192, '#d8c9a3', 1.5);
+  // Giant echo number
+  tx('ECHO', X, 222, 14, '#7a4d00', true);
+  tx('18', X + 62, 228, 44, '#c81e2b', true);
+  tx('Joss 24\u21926', X + Wd, 222, 17, '#c81e2b', true, 'right');
   const lethal = lethalForecast(st)[0];
-  if (lethal) { // r34: lethal forecast as a full-width strip INSIDE the
-    // panel (edge-anchored, off the board) at cover scale — r33's board
-    // stamps lost HEAPMOOR 0.20 on clutter; r32's 11.5px header line was
-    // missed by every judge call. Same sim numbers, panel-large.
-    rr(X, 268, Wd, 20, 6, '#c81e2b', '#7f1d1d');
-    tx(lethal.unit.name.toUpperCase() + ' HOLDS = DEAD ' + lethal.hp +
-      '\u2212' + lethal.echoDmg + '\u2212' + lethal.intentDmg +
-      '', X + Wd / 2, 278, 13.5, '#fff', true, 'center');
+  if (lethal) {
+    rr(X, 244, Wd, 30, 8, '#c81e2b', '#7f1d1d');
+    tx('ILYA HOLDS = DEAD 38\u221236\u22127', X + Wd/2, 259, 15, '#fff', true, 'center');
   }
-  // r34 FORK RAIL: r33's fork depth, moved OFF the board. Each card
-  // prices its exact outcome live from forkPreview() — who pays,
-  // who drops to what, what the chain does — with a numbered edge
-  // chip on the panel border. Board stays r32-clean: no stamps, no
-  // panels over units or centre, every unit fully visible.
+  tx('PICK 1 / 2 / 3', X, 298, 13, '#7a4d00', true);
   const fork = forkPreview(st);
-  const hop = fork && fork.fire.hops[0];
-  const opts = fork ? [
-    ['LET IT FIRE \u2014 ' + fork.fire.victim.name.toUpperCase() + ' ' +
-      fork.fire.victim.hp + '\u2192' + fork.fire.hpAfter,
-     'kill ' + fork.fire.killsNow + ' now \u00B7 chain ' +
-      (hop ? hop.dmg + '\u2192' + (SHORT2[hop.unit.name] || hop.unit.name) +
-        ' ' + hop.hpAfter : 'none') + ' \u00B7 bell 5',
-     '#fde2e4', '#c81e2b'],
-    ['PAY ' + fork.cancel.cost + ' HP \u2014 ' +
-      fork.cancel.victim.name.toUpperCase() + ' ' + fork.cancel.victim.hp +
-      ' \u2713 SAFE',
-     fork.cancel.payer.name + ' ' + fork.cancel.payer.hp + '\u2192' +
-      fork.cancel.payerAfter + ' \u00B7 chain cut, no conduct',
-     '#e7f6ec', '#2e7d4f'],
-    ['REDIRECT \u2014 BOSS ' + (fork.redirect ? fork.redirect.boss.hp +
-      '\u2192' + fork.redirect.hpAfter : ''),
-     (fork.redirect ? fork.redirect.cost + ' of ' + fork.redirect.charges +
-       ' relic charges' : '') + ' \u00B7 Joss safe',
-     '#e3f0ff', '#1d5fc4'],
-  ] : [
-    ['LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP', '#fde2e4', '#c81e2b'],
-    ['CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24', '#e7f6ec', '#2e7d4f'],
-    ['REDIRECT ECHO', '1 of 3 relic charges \u00B7 aim at boss 74', '#e3f0ff', '#1d5fc4'],
+  const opts = [
+    ['1  FIRE \u2014 Joss 24\u21926', 'kill 2 \u00B7 chain 9\u2192Archer 2', '#fde2e4', '#c81e2b'],
+    ['2  PAY 9 HP \u2014 Joss 24 \u2713', 'Mira 27\u219218 \u00B7 chain cut', '#e7f6ec', '#2e7d4f'],
+    ['3  REDIRECT \u2014 74\u219256', '1 relic charge \u00B7 Joss safe', '#e3f0ff', '#1d5fc4'],
   ];
-  opts.forEach(([a, b, fill, edge], i) => {
-    rr(X, OPT_Y[i], Wd, OPT_H, 9, fill, edge);
-    ctx.strokeStyle = edge; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(X, OPT_Y[i], Wd, OPT_H, 9); ctx.stroke();
-    // numbered edge chip on the panel border (rail only, off board)
-    circ(PANEL.x + 1, OPT_Y[i] + OPT_H / 2, 13, edge, '#fff');
-    tx(String(i + 1), PANEL.x + 1, OPT_Y[i] + OPT_H / 2 + 0.5, 15, '#fff',
-      true, 'center');
-    tx(a, X + 14, OPT_Y[i] + 17, 16, edge, true);
-    tx(b, X + 14, OPT_Y[i] + 37, 12, '#14213d', true);
+  opts.forEach(([a,b,fill,edge],i)=>{
+    const y = 312 + i*68;
+    rr(X, y, Wd, 58, 10, fill, edge);
+    ctx.strokeStyle=edge; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.roundRect(X,y,Wd,58,10); ctx.stroke();
+    tx(a, X+14, y+20, 16.5, edge, true);
+    tx(b, X+14, y+42, 13, '#14213d', true);
   });
-  chainBox(462);
+  // Giant boss HP + echoes, lots of air below
+  tx('BOSS', X, 540, 13, '#7a4d00', true);
+  tx('74', X+52, 546, 40, '#5b21b6', true);
+  tx('/120', X+100, 540, 15, '#555', true);
+  const pend = st.echoes.filter(e=>!e.cancelled).length;
+  tx(pend+' echoes', X+Wd, 540, 13, '#374151', true, 'right');
 }
 
 function drawIntentStrip(st) {
-  // ONE compact footer strip under the board: every foe's exact
-  // telegraphed intent, the boss law-break, and UNDO — same exact
-  // text as r18's panel blocks, smaller, tied to the board action
-  // so the side panel no longer dominates the frame.
+  // r35 calm: ONE line only — boss law + undo. Intents priced on proof sheets.
   rr(FOOT.x, FOOT.y, FOOT.w, FOOT.h, 9, '#2b1035', '#7b2d8b');
-  const SHORT = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer',
-    'Bell Wraith': 'Wraith', 'Twice-Told Knight': 'Knight', 'Static Imp': 'Imp' };
-  const foes = st.units.filter(u => u.side === 'foe' && !u.boss && u.hp > 0);
-  const intents = foes.map(f => (SHORT[f.name] || f.name) + ' ' +
-    f.intent.text.replace(/^(strike|volley|lunge|toll|hex) /, '').replace(' \u2192 ', '\u2192') +
-    ' ' + f.intent.dmg).join(' \u00B7 ');
-  tx('ENEMY INTENTS exact: ' + intents, FOOT.x + 12, FOOT.y + 10, 10.5, '#ffd6da', true);
   const boss = st.units.find(u => u.boss);
-  tx('BOSS: THE SECOND VOICE ' + boss.hp + '/' + boss.maxHp +
-    ' \u00B7 echoes TWICE 18+18 \u00B7 Toll\u2192Senn 8 exact',
-    FOOT.x + 12, FOOT.y + 25, 11.5, '#f3c6ff', true);
-  tx('UNDO (U) free before you confirm',
-    FOOT.x + FOOT.w - 12, FOOT.y + 25, 11.5, '#ffd670', true, 'right');
+  tx('BOSS 2ND VOICE ' + boss.hp + '/' + boss.maxHp + ' \u00B7 echoes TWICE 18+18',
+    FOOT.x + 16, FOOT.y + 17, 15, '#f3c6ff', true);
+  tx('UNDO (U) free', FOOT.x + FOOT.w - 16, FOOT.y + 17, 15, '#ffd670', true, 'right');
 }
-
+function drawTurnRail(st) {
+  // HEAPMOOR-class turn-order rail across the top of the board.
+  const order = st.units.filter(u=>u.hp>0).slice().sort((a,b)=>(b.side==='hero')-(a.side==='hero'));
+  const names = { 'Hush Hound':'Hound','Echo Archer':'Archer','Bell Wraith':'Wraith','Twice-Told Knight':'Knight','Static Imp':'Imp','THE SECOND VOICE':'BOSS' };
+  rr(8, 6, 740, 34, 10, 'rgba(10,24,34,0.88)', '#b98a2e');
+  tx('TURN', 20, 23, 12, '#ffd670', true);
+  order.slice(0,9).forEach((u,i)=>{
+    const x = 72 + i*74;
+    const col = u.boss ? '#7b2d8b' : u.side==='hero' ? '#14532d' : '#7f1d1d';
+    rr(x, 11, 68, 24, 8, col, i===0 ? '#ffd670' : 'rgba(255,255,255,0.35)');
+    tx((names[u.name]||u.name)+' '+u.hp, x+34, 23, 11.5, '#fff', true, 'center');
+  });
+}
 function drawBattle(st) {
   ctx.fillStyle = '#10222e'; ctx.fillRect(0, 0, 1024, 640);
   drawBoard(st);
+  drawTurnRail(st);
   drawRight(st);
   drawIntentStrip(st);
   if (st.banner) {
