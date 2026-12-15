@@ -1,8 +1,8 @@
 # ORDER ECHO — every order refires at T-2 as a second unit: your fireball echoes onto Joss for 18 exact (24→6 HP in 2 turns) or pay 9 HP to cancel your own echo before it burns your flank; NO MISS exact forecast, 3 priced decisions, chain forecast, terrain-priced board — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r30-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r30-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r31-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r31-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -55,8 +55,9 @@ intent, the boss law-break and UNDO:
   echo-caller (antler bells, kettle hood, bell helm, stacked boss
   mouths) dragging its translucent echo-double behind it, ringed
   like a sound; great choir bells hang over the board, rain and
-  steam curl off the wet tiles. Terrain muted to a near-uniform
-  bone ground so silhouettes and nameplates read first, tile
+  steam curl off the wet tiles. Terrain calmed to a near-uniform
+  bone ground (r31 de-dense: pastel patchwork, rain and decor
+  thinned so the cast and priced badges read first) so silhouettes and nameplates read first, tile
   height is the terrain price: high ground stands tall, shallows
   sink, hush lies flat, bell stone rings; nameplates only — no
   text tags, aim squares or status tokens on the grid, just the

@@ -1,4 +1,13 @@
-// ORDER ECHO r30 rendering (ART-DIRECTION lever on r28 40a6afa:
+// ORDER ECHO r31 rendering (DE-DENSE lever on r30 aec559f:
+// r30 gate HOLD — lufiaq repaired 0.70 + HEADPRICE(mang) 0.70 but
+// HEAPMOOR(gentle-badger-68) 0.50 split: depth judged roughly even
+// in HEAPMOOR-first order, look decided, r30 'dense — pastel tiles
+// crowd'. r31 keeps r30 Drowned Choir cast/echo-doubles, sidebar,
+// 3 badges and every frozen priced number/headline verbatim, and
+// ONLY calms the board ground: tiles near-uniform bone, block faces
+// low-contrast, decor smaller/fainter, rain/backdrop/echo-arcs
+// softened — so depth credits before look vs HEAPMOOR.)
+// Base r30 rendering (ART-DIRECTION lever on r28 40a6afa:
 // r29 gate HOLD — look "flat, generic fantasy archetypes borrowed
 // from stock" vs lufiaq cohesive art direction; r30 = THE DROWNED
 // CHOIR: bell-bodied masked cast, translucent echo-double behind
@@ -155,7 +164,7 @@ function drawFigure(u, cx, cy, s) {
   ctx.beginPath(); ctx.ellipse(cx, cy + 21 * s, 19 * s, 5.5 * s, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
   ctx.beginPath(); ctx.ellipse(cx, cy + 21 * s, 23 * s, 7 * s, 0, 0.15, Math.PI - 0.15);
-  ctx.strokeStyle = hero ? 'rgba(127,212,216,0.75)' : 'rgba(255,120,100,0.75)';
+  ctx.strokeStyle = hero ? 'rgba(127,212,216,0.45)' : 'rgba(255,120,100,0.45)' // r31 feet ring softened;
   ctx.lineWidth = 2.2; ctx.stroke();
   // THE ECHO-DOUBLE: translucent second self trailing behind facing,
   // ringed — every order on this board is already coming back.
@@ -167,7 +176,7 @@ function drawFigure(u, cx, cy, s) {
   ctx.fillStyle = hero ? '#dff6f4' : '#ffe2d8'; ctx.fill();
   ctx.restore();
   echoArcs(gx, gy - 13 * s, 11 * s,
-    hero ? 'rgba(127,212,216,0.8)' : 'rgba(255,138,112,0.85)');
+    hero ? 'rgba(127,212,216,0.50)' : 'rgba(255,138,112,0.55)'); // r31 echo arcs softened, double kept
 
   if (kind === 'Hush Hound') { // drowned eel-hound, bell collar, fin ears
     poly([[cx-22*s,cy+6*s],[cx-6*s,cy-6*s],[cx+14*s,cy-4*s],[cx+20*s,cy+6*s],
@@ -366,29 +375,29 @@ function drawBackdrop(st) {
   ctx.save();
   ctx.beginPath(); ctx.roundRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h, 12); ctx.clip();
   for (const [tx0, th0, tw0] of [[30, 150, 36], [672, 138, 34], [618, 92, 24]]) {
-    ctx.fillStyle = 'rgba(9,32,42,0.45)';
+    ctx.fillStyle = 'rgba(9,32,42,0.26)'; // r31 backdrop calmed
     ctx.fillRect(tx0, 400 - th0, tw0, th0 + 120);
-    poly([[tx0 - 6, 400 - th0], [tx0 + tw0 / 2, 400 - th0 - 28], [tx0 + tw0 + 6, 400 - th0]], 'rgba(9,32,42,0.45)');
+    poly([[tx0 - 6, 400 - th0], [tx0 + tw0 / 2, 400 - th0 - 28], [tx0 + tw0 + 6, 400 - th0]], 'rgba(9,32,42,0.26)');
     circ(tx0 + tw0 / 2, 400 - th0 + 18, 6, 'rgba(255,214,112,0.55)');
   }
   // r30: great choir bells hanging over the flooded board + steam.
   for (const [bx2, by2, br2] of [[120, 46, 26], [700, 40, 21], [398, 26, 15]]) {
     line(bx2, 4, bx2, by2 - br2, 'rgba(9,32,42,0.6)', 3);
-    ctx.save(); ctx.globalAlpha = 0.5;
+    ctx.save(); ctx.globalAlpha = 0.30; // r31 bells calmed
     poly([[bx2 - br2, by2 + br2 * 0.72], [bx2 - br2 * 0.55, by2 - br2 * 0.85],
           [bx2 + br2 * 0.55, by2 - br2 * 0.85], [bx2 + br2, by2 + br2 * 0.72]], '#0d2f3d');
     ctx.restore();
     circ(bx2, by2 + br2 * 0.95, br2 * 0.2, 'rgba(217,164,65,0.65)');
-    echoArcs(bx2, by2, br2 * 1.25, 'rgba(127,212,216,0.35)');
+    echoArcs(bx2, by2, br2 * 1.25, 'rgba(127,212,216,0.18)');
   }
   ctx.strokeStyle = 'rgba(191,240,242,0.16)'; ctx.lineWidth = 1.6; // rain
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 14; i++) { // r31 rain thinned
     const rx2 = 24 + ((i * 167) % 700), ry2 = 18 + ((i * 89) % 500);
-    line(rx2, ry2, rx2 - 4, ry2 + 13, 'rgba(191,240,242,0.16)', 1.6);
+    line(rx2, ry2, rx2 - 4, ry2 + 13, 'rgba(191,240,242,0.09)', 1.4);
   }
-  for (const [rx, ry, r, col] of [[84, 52, 20, 'rgba(127,200,220,0.55)'],
-      [664, 60, 15, 'rgba(224,170,255,0.6)'], [596, 34, 10, 'rgba(255,214,112,0.55)'],
-      [180, 30, 11, 'rgba(255,214,112,0.4)']]) {
+  for (const [rx, ry, r, col] of [[84, 52, 20, 'rgba(127,200,220,0.30)'],
+      [664, 60, 15, 'rgba(224,170,255,0.32)'], [596, 34, 10, 'rgba(255,214,112,0.30)'],
+      [180, 30, 11, 'rgba(255,214,112,0.22)']]) {
     ctx.beginPath(); ctx.ellipse(rx, ry, r, r * 0.42, 0, 0, Math.PI * 2);
     ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(rx, ry, r * 0.55, r * 0.23, 0, 0, Math.PI * 2);
@@ -408,20 +417,20 @@ function drawTile(st, x, y) {
   // stops fighting the pieces; a whisper of checker keeps the
   // grid parseable. Terrain identity rides on the decor icons
   // and the priced chips, not on saturated tile fills.
-  const top = mix(t.color, '#d6cfb2', (x + y) % 2 ? 0.72 : 0.65); // r30 bone ground
+  const top = mix(t.color, '#ddd6ba', (x + y) % 2 ? 0.92 : 0.89); // r31 calm near-uniform bone ground (was r30 0.72/0.65 pastel patchwork)
   // Front + side faces of the extruded block, then the top.
   poly([[bx, by + P], [bx + P, by + P], [bx + P, by + P + d], [bx, by + P + d]],
-    shade(top, 0.74));
+    shade(top, 0.90)); // r31 low-contrast faces
   poly([[bx + P + SHEAR, by], [bx + P, by + P], [bx + P, by + P + d], [bx + P + SHEAR, by + d]],
-    shade(top, 0.87));
-  blockTop(bx, by, 0, top, 'rgba(38,48,40,0.38)', 1.8);
+    shade(top, 0.96));
+  blockTop(bx, by, 0, top, 'rgba(38,48,40,0.16)', 1.4); // r31 whisper grid
   // Bevel highlight along the back edge.
-  line(bx + 11, by + 2.5, bx + P + SHEAR - 2, by + 2.5, 'rgba(255,255,255,0.18)', 2.5);
+  line(bx + 11, by + 2.5, bx + P + SHEAR - 2, by + 2.5, 'rgba(255,255,255,0.08)', 2); // r31 bevel calmed
   const cx = bx + 36, cy = by + 34;
   // Terrain decor icons only, r26: drawn smaller and translucent
   // so they label the tile without competing with the figures.
-  ctx.save(); ctx.globalAlpha = 0.42;
-  ctx.translate(cx, cy); ctx.scale(0.95, 0.95); ctx.translate(-cx, -cy);
+  ctx.save(); ctx.globalAlpha = 0.20; // r31 decor faint
+  ctx.translate(cx, cy); ctx.scale(0.70, 0.70); ctx.translate(-cx, -cy); // r31 decor smaller
   if (t.name === 'Forest' || t.name === 'Thorn Patch') {
     for (const [ox, oy, s] of [[-16, 12, 1], [14, 6, 0.85], [-2, 18, 0.7]]) {
       line(cx + ox, cy + oy, cx + ox, cy + oy - 8 * s, '#4a3220', 4);
@@ -503,7 +512,7 @@ function drawBoard(st) {
     const s = u.boss ? 2.30 : 1.86; // big creature silhouettes, boss dominant
     const cy = feet - 21 * s;
     ctx.beginPath(); ctx.ellipse(cx, feet + 2, u.boss ? 40 : 29, u.boss ? 12 : 9, 0, 0, Math.PI * 2);
-    ctx.fillStyle = u.boss ? 'rgba(155,60,200,0.30)' : u.side === 'hero' ? 'rgba(46,204,113,0.30)' : 'rgba(230,57,70,0.30)';
+    ctx.fillStyle = u.boss ? 'rgba(155,60,200,0.18)' : u.side === 'hero' ? 'rgba(46,204,113,0.18)' : 'rgba(230,57,70,0.18)' // r31 ground wash calmed;
     ctx.fill();
     ctx.strokeStyle = u.boss ? '#e0aaff' : u.side === 'hero' ? '#7bf0a8' : '#ff8fa0';
     ctx.lineWidth = u.boss ? 4 : 3; ctx.stroke();
