@@ -304,6 +304,40 @@ function lethalForecast(st) {
   return out;
 }
 
+// FORK PREVIEW (r34): price all three answers to the worst pending
+// echo before the player commits, so the side rail can show exact
+// outcomes instead of labels. 1 LET IT FIRE: the echo lands on its
+// priced victim and the wet/bell conduct chain runs (hop damage and
+// HP-after per hop, from orderForecast). 2 PAY TO CANCEL: the echo's
+// owner pays LAW.cancelCostHp, the victim keeps full HP and the
+// chain is cut before its first hop. 3 REDIRECT: one relic charge
+// re-aims the same echo damage onto the boss. Every number is live
+// from the forecast — cover: fire Joss 24->6 with chain 9->Archer 2
+// and bell 5, cancel Mira 27->18 and Joss stays 24, redirect boss
+// 74->56. The board itself carries no stamps (r33's on-board fork
+// stamps read as clutter and lost the bracket); the fork lives in
+// the rail, the board stays clean and fully visible.
+function forkPreview(st) {
+  const fc = orderForecast(st);
+  if (!fc || !fc.chainEcho || !fc.chainEcho.victims.length) return null;
+  const victim = fc.chainEcho.victims[0];
+  const owner = fc.chainEcho.owner;
+  const boss = st.units.find(u => u.boss && u.hp > 0);
+  const killsNow = fc.hits.filter(h => h.kills).length;
+  return {
+    fire: { victim: victim.unit, dmg: victim.total,
+      hpAfter: victim.hpAfter, killsNow,
+      hops: fc.chain.map(s => ({ unit: s.unit, dmg: s.dmg,
+        hpAfter: s.hpAfter, via: s.via })) },
+    cancel: { payer: owner, cost: LAW.cancelCostHp,
+      payerAfter: owner.hp - LAW.cancelCostHp,
+      victim: victim.unit, chainCut: true },
+    redirect: boss ? { boss, dmg: victim.total,
+      hpAfter: boss.hp - victim.total,
+      charges: st.relicCharges, cost: LAW.redirectCost } : null,
+  };
+}
+
 // Ghost tiles for every pending echo, from each unit's current tile.
 function echoGhosts(st) {
   const out = [];

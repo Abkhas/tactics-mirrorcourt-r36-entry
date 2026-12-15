@@ -1,4 +1,4 @@
-# ORDER ECHO: every order refires at T-2 — Joss 24→6 (18) or pay 9 HP to cancel; Ilya holds = dead 38−36−7; 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
+# ORDER ECHO: every order refires at T-2 — fork priced in the rail: 1 FIRE Joss 24→6 + chain, 2 PAY 9 HP Joss 24 safe, 3 REDIRECT boss 74→56; Ilya holds = dead 38−36−7; 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r34-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
@@ -30,9 +30,14 @@ intent, the boss law-break and UNDO:
   2 turns, one red dashed arc onto Joss inside his gold T-2 ring.
   No hidden
   RNG, no hit%.
-- **Numbered priced options** — 1 let it fire (2 kills now, flank
-  pays then), 2 cancel the echo (pay 9 HP), 3 redirect it (1 relic
-  charge), with A/B outcome maths both ways on the resolved sheet.
+- **Fork preview in the side rail** — the three answers to the worst
+  pending echo are priced exact on numbered edge-chip cards beside
+  a clean, fully visible board (no stamps over units): **1 LET IT
+  FIRE — JOSS 24→6** (kill 2 now, chain 9→Archer 2, bell 5),
+  **2 PAY 9 HP — JOSS 24 ✓ SAFE** (Mira 27→18 pays, chain cut, no
+  conduct), **3 REDIRECT — BOSS 74→56** (1 of 3 relic charges, Joss
+  safe). Every number is live from `forkPreview()` in the sim, with
+  A/B outcome maths both ways on the resolved sheet.
 - **Lethal forecast: echo + intent priced together** — the sheet
   sums every echo due at T-2 landing on a hero who holds their tile
   (a boss echo counts twice) plus the intents of foes who survive

@@ -1,4 +1,14 @@
-// ORDER ECHO r34 HEAPMOOR-leap on r32 36926c3 (r33 board stamps lost HEAPMOOR(gentle-badger-68) 0.20/0.20 clutter, won bonen 0.80; r32 clean board held HEAPMOOR 0.70 but lethal line missed): board/badges/numbers verbatim r32, ZERO board stamps; panel-only scale-up: headline 17px, NO MISS larger, lethal forecast full-width red strip inside panel ILYA HOLDS = DEAD 38-36-7, DECIDE cards 48px/17.5px, chain box lower. Depth visible at cover scale without covering units.
+// ORDER ECHO r34 CLEAN-BOARD FORK RAIL on r32 36926c3 (r33 board
+// stamps lost HEAPMOOR(gentle-badger-68) 0.20/0.20 both providers as
+// board-obscuring clutter, won RANTAI PASANG(bonen) 0.80, internal
+// vs r32 0.60; r32 clean board held HEAPMOOR 0.70): keep r32 board
+// verbatim — zero stamps/panels over units or centre — and move
+// r33's fork depth into the SIDE RAIL only: three enlarged numbered
+// edge-chip cards pricing exact outcomes live from forkPreview()
+// (1 FIRE Joss 24->6 + chain 9->Archer 2, 2 PAY 9 HP Mira 27->18
+// Joss 24 safe chain cut, 3 REDIRECT boss 74->56), lethal forecast
+// as a full-width red strip inside the panel (ILYA HOLDS = DEAD
+// 38-36-7), headline 17px. Depth at cover scale, board untouched.
 // ORDER ECHO r32 rendering (C2-depth lever on r31 944c134: r31
 // bracket 0.70/0.70/0.70 all legs but internal vs r28 0.50 split —
 // same game, art-only difference cannot separate. r32 adds ONE priced
@@ -64,7 +74,7 @@ const FOOT = { x: 8, y: 566, w: 740, h: 34 }; // intents+boss+undo strip
 const STRIP_Y = 606; // bottom counts strip 606..640
 const P = 68, SHEAR = 5; // tile pitch + oblique shear (10x7 grid)
 // Priced-option button rows in the panel (main.js click targets).
-const OPT_Y = [294, 348, 402], OPT_H = 48; // r34: DECIDE cards enlarged
+const OPT_Y = [292, 348, 404], OPT_H = 50; // r34 fork-rail cards
 
 function rr(x, y, w, h, r, fill, stroke) {
   ctx.beginPath();
@@ -699,17 +709,48 @@ function drawRight(st) {
       '\u2212' + lethal.echoDmg + '\u2212' + lethal.intentDmg +
       '', X + Wd / 2, 278, 13.5, '#fff', true, 'center');
   }
-  const opts = [
-    ['1  LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP', '#fde2e4', '#c81e2b'],
-    ['2  CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24', '#e7f6ec', '#2e7d4f'],
-    ['3  REDIRECT ECHO', '1 of 3 relic charges \u00B7 aim at boss 74', '#e3f0ff', '#1d5fc4'],
+  // r34 FORK RAIL: r33's fork depth, moved OFF the board. Each card
+  // prices its exact outcome live from forkPreview() — who pays,
+  // who drops to what, what the chain does — with a numbered edge
+  // chip on the panel border. Board stays r32-clean: no stamps, no
+  // panels over units or centre, every unit fully visible.
+  const fork = forkPreview(st);
+  const hop = fork && fork.fire.hops[0];
+  const opts = fork ? [
+    ['LET IT FIRE \u2014 ' + fork.fire.victim.name.toUpperCase() + ' ' +
+      fork.fire.victim.hp + '\u2192' + fork.fire.hpAfter,
+     'kill ' + fork.fire.killsNow + ' now \u00B7 chain ' +
+      (hop ? hop.dmg + '\u2192' + (SHORT2[hop.unit.name] || hop.unit.name) +
+        ' ' + hop.hpAfter : 'none') + ' \u00B7 bell 5',
+     '#fde2e4', '#c81e2b'],
+    ['PAY ' + fork.cancel.cost + ' HP \u2014 ' +
+      fork.cancel.victim.name.toUpperCase() + ' ' + fork.cancel.victim.hp +
+      ' \u2713 SAFE',
+     fork.cancel.payer.name + ' ' + fork.cancel.payer.hp + '\u2192' +
+      fork.cancel.payerAfter + ' \u00B7 chain cut, no conduct',
+     '#e7f6ec', '#2e7d4f'],
+    ['REDIRECT \u2014 BOSS ' + (fork.redirect ? fork.redirect.boss.hp +
+      '\u2192' + fork.redirect.hpAfter : ''),
+     (fork.redirect ? fork.redirect.cost + ' of ' + fork.redirect.charges +
+       ' relic charges' : '') + ' \u00B7 Joss safe',
+     '#e3f0ff', '#1d5fc4'],
+  ] : [
+    ['LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP', '#fde2e4', '#c81e2b'],
+    ['CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24', '#e7f6ec', '#2e7d4f'],
+    ['REDIRECT ECHO', '1 of 3 relic charges \u00B7 aim at boss 74', '#e3f0ff', '#1d5fc4'],
   ];
   opts.forEach(([a, b, fill, edge], i) => {
     rr(X, OPT_Y[i], Wd, OPT_H, 9, fill, edge);
-    tx(a, X + 12, OPT_Y[i] + 16, 17.5, edge, true);
-    tx(b, X + 12, OPT_Y[i] + 36, 12.5, '#14213d', true);
+    ctx.strokeStyle = edge; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(X, OPT_Y[i], Wd, OPT_H, 9); ctx.stroke();
+    // numbered edge chip on the panel border (rail only, off board)
+    circ(PANEL.x + 1, OPT_Y[i] + OPT_H / 2, 13, edge, '#fff');
+    tx(String(i + 1), PANEL.x + 1, OPT_Y[i] + OPT_H / 2 + 0.5, 15, '#fff',
+      true, 'center');
+    tx(a, X + 14, OPT_Y[i] + 17, 16, edge, true);
+    tx(b, X + 14, OPT_Y[i] + 37, 12, '#14213d', true);
   });
-  chainBox(458);
+  chainBox(462);
 }
 
 function drawIntentStrip(st) {
