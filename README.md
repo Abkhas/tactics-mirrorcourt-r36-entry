@@ -1,8 +1,8 @@
-# ORDER ECHO: every command fires again 2 turns later and conducts through wet ground — cancel it for 9 HP or it burns your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
+# ORDER ECHO — every order refires at T-2 as a second unit: your fireball echoes onto Joss for 18 exact (24→6 HP in 2 turns) or pay 9 HP to cancel your own echo before it burns your flank; NO MISS exact forecast, 3 priced decisions, chain forecast, terrain-priced board — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r26-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r26-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r27-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r27-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -15,9 +15,11 @@ Every decision is priced on the sheet before you confirm, in large
 type, on one slim panel beside a board that dominates the frame
 (~72% of its width) — the board itself is one clean grid: chunky
 silhouettes, nameplates, a single red dashed echo arc onto Joss
-with his gold T-2 ring, and a sparse gold outline (no fill, no
-tokens) on the 3 chain-forecast tiles only, so where each conduct
-hop lands reads on the board; the panel itemises every priced
+with his filled ECHO T-2 → 18 badge, a NOW ▸ T+2 ECHO 18
+timeline pill, and filled WET +4 STEAM → 9 / BELL RING 5 badges
+on the chain tiles, so where each conduct hop lands and what it
+costs reads on the board; Archer/Wraith/Imp spread a full tile
+apart, every class a distinct silhouette + weapon glyph; the panel itemises every priced
 number and label in full — combo maths, options, chain forecast —
 and one compact
 footer strip under the board carries every foe's telegraphed
@@ -41,7 +43,7 @@ intent, the boss law-break and UNDO:
   ground, halving each hop, every hop priced before you confirm:
   T+2 echo 18 → Joss 24→6, wet conduct 9 → Archer 11→2, bell ring
   5 → Wraith 20→15 and Imp 14→9, every hop priced in full in the
-  panel and outlined in gold on its tile. Cancelling cuts the chain. Under it, one complete
+  panel and badged with its exact number on its tile. Cancelling cuts the chain. Under it, one complete
   why-line (WHY: Tolling 13→7 halved by Forest, no miss roll), every
   foe's exact intent (Repeater→Joss 6, Archer→Mira 7, Hound→Wren 5,
   Wraith→Senn 6, Knight→Ilya 7, Imp→Wren 5) and the boss law-break

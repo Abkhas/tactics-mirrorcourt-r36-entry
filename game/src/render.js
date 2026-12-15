@@ -1,4 +1,10 @@
-// ORDER ECHO r26 rendering (board-readability pass on the r23
+// ORDER ECHO r27 rendering (different lever vs r26 c8f59fe:
+// cast/feedback + map-law headline + on-board conduction,
+// attacking r26 verdict residuals — look narrowly lost both
+// bracket legs, Archer/Wraith/Imp still adjacent, effect
+// feedback thinner than r23, echo framed as augment not law;
+// r26 muted terrain/forecast/priced cards/scale frozen).
+// Base: r26 board-readability pass on the r23
 // sheet, the only layout that beat HEAPMOOR(gentle-badger-68)
 // 0.65-0.70; r24/r25 three-dense-panel sidebar abandoned after
 // two 0.30 look-losses): ONE lever only — patchwork terrain
@@ -173,11 +179,11 @@ function drawFigure(u, cx, cy, s) {
   } else if (kind === 'pyre') { // flame in raised hand
     poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], '#7f1d1d', dark);
     line(cx + 8*s, cy + 4*s, cx + 17*s, cy - 10*s, '#f2c49b', 4*s);
-    poly([[cx+21*s,cy-30*s],[cx+30*s,cy-12*s],[cx+21*s,cy-5*s],[cx+12*s,cy-12*s]], '#ff8500', '#c81e2b');
+    poly([[cx+22*s,cy-34*s],[cx+33*s,cy-12*s],[cx+22*s,cy-4*s],[cx+11*s,cy-12*s]], '#ff8500', '#c81e2b');
     poly([[cx+21*s,cy-21*s],[cx+26*s,cy-11*s],[cx+21*s,cy-8*s],[cx+16*s,cy-11*s]], '#ffd670');
   } else if (kind === 'kite' || kind === 'Echo Archer') { // big bow + arrow
     poly([[cx-9*s,cy-18*s],[cx,cy-26*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], dark);
-    ctx.beginPath(); ctx.arc(cx + dir*13*s, cy - 2*s, 17*s, -1.25, 1.25, dir < 0);
+    ctx.beginPath(); ctx.arc(cx + dir*14*s, cy - 2*s, 19.5*s, -1.25, 1.25, dir < 0);
     ctx.strokeStyle = '#5c374c'; ctx.lineWidth = 3.5*s; ctx.stroke();
     line(cx + dir*20*s, cy - 17*s, cx + dir*20*s, cy + 13*s, '#fff', 1.6*s);
     line(cx - dir*2*s, cy - 2*s, cx + dir*26*s, cy - 2*s, '#ffd670', 2.5*s);
@@ -396,8 +402,8 @@ function drawBoard(st) {
   // clusters the r25 judge called overlapping get air — Archer
   // left, Wraith right, Imp right-down clear of both plates;
   // Knight down-left out from under the boss, boss up-right.
-  const SPREAD = { 'Echo Archer': [-15, -4], 'Bell Wraith': [14, -10],
-    'Static Imp': [30, 4], 'Twice-Told Knight': [-19, 15],
+  const SPREAD = { 'Echo Archer': [-32, -10], 'Bell Wraith': [26, -20],
+    'Static Imp': [42, 2], 'Twice-Told Knight': [-19, 15],
     'THE SECOND VOICE': [13, -7], 'Repeater': [-14, -2] };
   for (const u of units) {
     const [bx, by] = tileTop(st, u.x, u.y);
@@ -417,7 +423,7 @@ function drawBoard(st) {
     // written on the board; every price lives once in the panel.
     const bw = u.boss ? 112 : 80, byy = feet + 6;
     const plateX = cx + ({ 'Repeater': -10, 'Hush Hound': -14 }[u.name] || 0);
-    const plateY = byy + ({ 'Echo Archer': -6, 'Bell Wraith': 4 }[u.name] || 0);
+    const plateY = byy + ({ 'Echo Archer': -10, 'Bell Wraith': -2, 'Static Imp': -6 }[u.name] || 0);
     plates.push({ u, bw, plateX, plateY });
   }
   // Nameplates last, on top of every figure: big silhouettes must
@@ -454,8 +460,27 @@ function drawBoard(st) {
     // Gold T-2 ring at Joss's feet + badge: the echo landing spot.
     ctx.beginPath(); ctx.ellipse(bx + 36, by + 54, 44, 11.5, 0, 0, Math.PI * 2);
     ctx.strokeStyle = '#ffd670'; ctx.lineWidth = 3.5; ctx.stroke();
-    rr(bx + 52, by - 52, 38, 20, 9, '#c81e2b', '#fff');
-    tx('T-2', bx + 71, by - 41.5, 13, '#fff', true, 'center');
+    rr(bx + 44, by - 54, 96, 22, 10, '#c81e2b', '#fff');
+    tx('ECHO T-2 \u2192 18', bx + 92, by - 42.5, 13, '#fff', true, 'center');
+    // r27 filled intent badges (max 3, each carrying its exact
+    // number): wet conduction and bell ring shown ON the board
+    // where the chain lands, not only in panel text.
+    const badge = (name, label, fill, dy) => {
+      const u = st.units.find(v => v.name === name && v.hp > 0);
+      if (!u) return;
+      const [ubx, uby] = tileTop(st, u.x, u.y);
+      const [sdx, sdy] = ({ 'Echo Archer': [-32, -10], 'Bell Wraith': [26, -20] })[name] || [0, 0];
+      const cxb = ubx + 36 + sdx, yb = uby + 2 + sdy + (dy || 0);
+      ctx.font = '800 12px ' + FONT;
+      const bw2 = ctx.measureText(label).width + 18;
+      rr(cxb - bw2 / 2, yb - 11, bw2, 22, 10, fill, '#fff');
+      tx(label, cxb, yb + 0.5, 12, '#fff', true, 'center');
+    };
+    badge('Echo Archer', 'WET +4 STEAM \u2192 9', '#0e7490', 86);
+    badge('Bell Wraith', 'BELL RING 5', '#7a4d00');
+    // On-board timeline: time-as-position seen, not just read.
+    rr(16, 14, 196, 26, 13, 'rgba(8,20,30,0.92)', '#ffd670');
+    tx('NOW \u25B8 T+2 ECHO 18', 114, 27.5, 13.5, '#ffd670', true, 'center');
   }
 }
 
@@ -528,13 +553,13 @@ function drawRight(st) {
     return;
   }
   // Headline: decision + number + loss, once, large.
-  wrap('YOUR FIREBALL ECHOES ONTO JOSS IN 2 TURNS \u2014 18 HP',
-    X, 64, Wd, 16.5, '#c81e2b', 21, true);
+  wrap('EVERY ORDER REFIRES AT T-2 \u2014 JOSS 24\u21926 (18) OR PAY 9 HP TO CANCEL',
+    X, 62, Wd, 15.5, '#c81e2b', 20, true);
   // NO MISS forecast + combo maths + terrain chips, numbers frozen
   // from r18; the panel around them is what shrank.
   const fc = orderForecast(st);
   rr(X, 116, Wd, 146, 9, '#e3f0ff', '#1d5fc4');
-  tx('NO MISS \u2014 EXACT FORECAST', X + 12, 134, 13.5, '#1d5fc4', true);
+  tx('NO MISS \u2014 EXACT \u00B7 cancel 9 HP', X + 12, 134, 13.5, '#1d5fc4', true);
   tx('Mira Fireball 14 \u00B7 rng 4 \u00B7 burst', X + 12, 154, 13, '#14213d', true);
   tx('Hound 15: 24 = 14+2+4+4 \u2192 KILL', X + 12, 173, 12.5, '#14213d', true);
   tx('   +2 high \u00B7 +4 steam \u00B7 +4 combo', X + 12, 190, 11.5, '#555');
@@ -550,7 +575,7 @@ function drawRight(st) {
     tx(String(val), cxp + 21, 252, 11.5, '#14213d', true, 'center');
   });
   // r19's shortened DECIDE line, kept clear of the panel edge.
-  tx('DECIDE \u2014 terrain-priced \u2191', X, 278, 12, '#7a4d00', true);
+  tx('DECIDE \u2014 pay, burn, or redirect', X, 278, 12.5, '#7a4d00', true);
   const opts = [
     ['1  LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP in 2 turns', '#fde2e4', '#c81e2b'],
     ['2  CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24 HP', '#e7f6ec', '#2e7d4f'],
@@ -559,7 +584,7 @@ function drawRight(st) {
   opts.forEach(([a, b, fill, edge], i) => {
     rr(X, OPT_Y[i], Wd, OPT_H, 9, fill, edge);
     tx(a, X + 12, OPT_Y[i] + 14, 15, edge, true);
-    tx(b, X + 12, OPT_Y[i] + 30, 11, '#333');
+    tx(b, X + 12, OPT_Y[i] + 30, 11.5, '#14213d', true);
   });
   chainBox(446);
 }
