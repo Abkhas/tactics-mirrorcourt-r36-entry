@@ -1,8 +1,8 @@
 # ORDER ECHO: every command fires again 2 turns later and conducts through wet ground — cancel it for 9 HP or it burns your own flank — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r20-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r20-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r21-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r21-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -13,15 +13,17 @@ fire twice).
 
 Every decision is priced on the sheet before you confirm, in large
 type, on one slim panel beside a board that dominates the frame
-(~72% of its width) — the board itself carries nameplates and gold
-echo-footprint outlines on the affected tiles only, the panel
+(~72% of its width) — the board itself is one clean grid: chunky
+silhouettes, nameplates, and a single red dashed echo arc onto
+Joss with his gold T-2 ring, no token pile-up on the tiles; the panel
 itemises the combo maths and the chain forecast, and one compact
 footer strip under the board carries every foe's telegraphed
 intent, the boss law-break and UNDO:
 
 - **Deterministic exact forecast** — NO MISS: who dies now, who drops
   to what HP in cover, and the echo landing on your own flank in
-  2 turns, ringed in red dashed line with a ghost flame. No hidden
+  2 turns, one red dashed arc onto Joss inside his gold T-2 ring.
+  No hidden
   RNG, no hit%.
 - **Numbered priced options** — 1 let it fire (2 kills now, flank
   pays then), 2 cancel the echo (pay 9 HP), 3 redirect it (1 relic
@@ -35,8 +37,8 @@ intent, the boss law-break and UNDO:
   wet or bell ground conducts onward through connected wet/bell
   ground, halving each hop, every hop priced before you confirm:
   T+2 echo 18 → Joss 24→6, wet conduct 9 → Archer 11→2, bell ring
-  5 → Wraith 20→15 and Imp 14→9, the conduct link drawn on the
-  board. Cancelling cuts the whole chain. Under it, one complete
+  5 → Wraith 20→15 and Imp 14→9, every hop priced in the panel
+  while the board stays clean. Cancelling cuts the whole chain. Under it, one complete
   why-line (WHY: Tolling 13→7 halved by Forest, no miss roll), every
   foe's exact intent (Repeater→Joss 6, Archer→Mira 7, Hound→Wren 5,
   Wraith→Senn 6, Knight→Ilya 7, Imp→Wren 5) and the boss law-break
@@ -47,7 +49,8 @@ intent, the boss law-break and UNDO:
   ground stands tall, shallows sink, hush lies flat, bell stone
   rings; big-eyed creature figures with bellies, arms and boots
   stand on block tops, boss dominant, nameplates only — no text
-  tags on the grid, thin overlays that never muddy the board.
+  tags, aim squares, chain rings or status tokens on the grid,
+  just the one dashed echo arc, so nothing muddies the board.
 - **UNDO (U) free** before you confirm an order; nothing is locked
   until Enter.
 - **Blind pressing is negative-EV** — spamming area skills echoes onto

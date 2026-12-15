@@ -67,15 +67,15 @@ function coverState() {
   st.terrain[4][5] = 4;  // shallows beside Joss: wet steam would make 22
   st.terrain[5][3] = 8;  // hush tile beside Joss: echo would fizzle to 0
   st.terrain[3][5] = 7;  // bell stone beside Joss: echo would ring to 21
-  st.terrain[5][2] = 0;  // meadow under Ilya: boss echo lands full 18+18
+  st.terrain[6][3] = 0;  // meadow under Ilya: boss echo lands full 18+18
   st.terrain[2][6] = 0;  // meadow under Repeater: Fireball lands full 16
   st.terrain[5][6] = 4;  // shallows under Archer: wet link in the echo chain
   st.terrain[5][7] = 7;  // bell stone under Wraith: bell link, chain rings on
   const mira = unit('Mira', 'hero', 'pyre', 2, 2, 27, 34);
   const joss = unit('Joss', 'hero', 'kite', 4, 4, 24, 31);   // the flank
   const bell = unit('Senn', 'hero', 'bell', 1, 4, 31, 40);
-  const knt = unit('Ilya', 'hero', 'mirror', 2, 5, 38, 44);
-  const dru = unit('Wren', 'hero', 'thorn', 1, 1, 29, 36);
+  const knt = unit('Ilya', 'hero', 'mirror', 3, 6, 38, 44); // r21 spread: clear of Senn
+  const dru = unit('Wren', 'hero', 'thorn', 0, 1, 29, 36); // r21 spread: clear of Mira
   st.units.push(mira, joss, bell, knt, dru);
   const boss = unit('THE SECOND VOICE', 'foe', 'bell', 8, 2, 74, 120);
   boss.boss = true; boss.glyph = 'V'; boss.color = '#7b2d8b';
@@ -87,7 +87,7 @@ function coverState() {
     ['Hush Hound', 5, 1, 15, 'lunge \u2192 Wren', 5, dru.id],
     ['Bell Wraith', 7, 5, 20, 'toll \u2192 Senn', 6, bell.id],
     ['Twice-Told Knight', 7, 3, 26, 'strike \u2192 Ilya', 7, knt.id],
-    ['Static Imp', 5, 6, 14, 'hex \u2192 Wren', 5, dru.id],
+    ['Static Imp', 7, 6, 14, 'hex \u2192 Wren', 5, dru.id], // r21 spread: clear of Archer plate
   ];
   const foeColors = { 'Repeater': '#d62839', 'Echo Archer': '#7b2d8b',
     'Hush Hound': '#5c374c', 'Bell Wraith': '#4361ee',
@@ -107,9 +107,9 @@ function coverState() {
   });
   E(mira, 'Fireball', 2, 2, 2, 'burst on Joss: 18 HP friendly-fire', true);
   E(bell, 'Tolling Strike', 6, 0, 2, 'cross on Knight + Wraith: 13 HP', false);
-  E(boss, 'Double Toll', -5, 3, 2, 'fires TWICE on Ilya: 18 + 18', true);
-  E(dru, 'Root Snare', 4, 0, 3, 'roots the Hush Hound', false);
-  E(knt, 'Mirror Slash', 2, -1, 3, 'slash east: 12 HP', false);
+  E(boss, 'Double Toll', -5, 4, 2, 'fires TWICE on Ilya: 18 + 18', true); // r21: lands on Ilya (3,6)
+  E(dru, 'Root Snare', 5, 0, 3, 'roots the Hush Hound', false);
+  E(knt, 'Mirror Slash', 1, -2, 3, 'slash east: 12 HP', false);
   E(joss, 'Kite Arrow', 3, -1, 4, 'arrow on the Archer: 11 HP', false);
   E(mira, 'Ember Dart', 4, 0, 4, 'dart east: 8 HP', false);
   st.units.find(u => u.name === 'Hush Hound').statuses.push('Soak');

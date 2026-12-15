@@ -1,16 +1,15 @@
-// ORDER ECHO r20 rendering (board-dominant leap on r18, the r19
-// gate's exact lever: r18's distinct saturated terrain hues, gold
-// echo-footprint outlines on the affected tiles only, name+HP
-// plates, silhouettes, priced chips and every number/scale/
-// headline frozen, r19's shortened DECIDE line kept — only the
-// layout balance changes). The board widens to 740px, ~72% of the
-// 1024x640 sheet; the side panel shrinks to headline + NO MISS
-// EXACT FORECAST + combo maths + 3 priced options + CHAIN
-// FORECAST with real whitespace, so it no longer dominates the
-// frame; ENEMY INTENTS + BOSS + UNDO move into one compact footer
-// strip under the board, tied to the action. The pending echo
-// lands and wet/bell ground conducts it onward halving each hop
-// (18 -> 9 -> 5), gold footprint + link drawn on the board.
+// ORDER ECHO r21 rendering (on-board declutter leap on r20, the
+// r20 gate's exact lever: layout, panel, footer, text, numbers,
+// nameplates and distinct saturated terrain hues all frozen —
+// only on-board density changes). Gold aim squares, chain rings,
+// the conduct link, ghost outlines, kill flames and status
+// tokens are gone from the tiles; the board keeps exactly one
+// overlay story: Joss's gold T-2 ring + badge and ONE red dashed
+// echo arc from Mira onto Joss, so the grid and the chunky
+// silhouettes read clean. The 11 units are spread so no two
+// name+HP plates touch. Every price still lives once, in the
+// panel: NO MISS forecast, 3 priced options, CHAIN FORECAST
+// 18 -> 9 -> 5, intents + boss + UNDO in the footer strip.
 'use strict';
 
 const cv = document.getElementById('cv');
@@ -360,21 +359,11 @@ function drawBoard(st) {
   // Blocks back-to-front is wrong for raised faces: front rows first,
   // so a tall back block's front face correctly occludes the row ahead.
   for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) drawTile(st, x, y);
-  // Echo ghost previews: outlines on block tops, never burying them.
-  // The deadly friendly-fire echo gets a thick red DASHED ring — the
-  // one visual alarm on the board, no text tag needed.
-  for (const g of ghosts) {
-    const [bx, by] = tileTop(st, g.x, g.y);
-    if (g.friendly)
-      blockTop(bx, by, 3, 'rgba(220,40,50,0.14)', '#ff4757', 5, [10, 6]);
-    else
-      blockTop(bx, by, 4, 'rgba(40,110,230,0.05)', 'rgba(160,215,255,0.75)', 2);
-  }
-  // Aim burst: gold outlines on the blocks the order hits now.
-  if (fc) for (const t of fc.tiles) {
-    const [bx, by] = tileTop(st, t.x, t.y);
-    blockTop(bx, by, 9, null, '#ffb703', 3.6);
-  }
+  // r21 declutter: NO ghost outlines, NO gold aim squares, NO chain
+  // rings or conduct link on the tiles — the panel prices the aim,
+  // the echo and every conduct hop; the board stays one clean grid.
+  // The single overlay is drawn after the figures below: Joss's
+  // gold T-2 ring + badge and one red dashed echo arc onto him.
   // Figures stand on block tops, front rows overlapping back rows.
   const plates = [];
   const units = st.units.filter(u => u.hp > 0)
@@ -389,10 +378,8 @@ function drawBoard(st) {
     ctx.fill();
     ctx.strokeStyle = u.boss ? '#e0aaff' : u.side === 'hero' ? '#7bf0a8' : '#ff8fa0';
     ctx.lineWidth = u.boss ? 4 : 3; ctx.stroke();
-    if (u.id === st.selected) {
-      ctx.beginPath(); ctx.ellipse(cx, feet + 2, 32, 10.5, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4.5; ctx.stroke();
-    }
+    // No selection ring on the tiles (r21 declutter): the panel
+    // names the selected caster and reprices on every click.
     drawFigure(u, cx, cy, s);
     // Nameplate only — name + HP, HP bar under it. Nothing else is
     // written on the board; every price lives once in the panel.
@@ -401,30 +388,6 @@ function drawBoard(st) {
       'Repeater': -18, 'Hush Hound': -14 }[u.name] || 0);
     const plateY = byy + ({ 'Echo Archer': -10, 'Bell Wraith': 8 }[u.name] || 0);
     plates.push({ u, bw, plateX, plateY });
-  }
-  // CHAIN FORECAST made visible: one dashed conduct link from the
-  // echo landing (Joss) through wet ground to the Archer, then the
-  // bell ring on to Wraith and Imp. Rings only, no text on tiles;
-  // the panel prices every hop.
-  if (fc && fc.chainEcho && st.screen === 'battle') {
-    const centre = tileTop(st, fc.chainEcho.centre.x, fc.chainEcho.centre.y);
-    const pts = [[centre[0] + 36, centre[1] + 50]];
-    for (const s of fc.chain) {
-      const [bx, by] = tileTop(st, s.unit.x, s.unit.y);
-      pts.push([bx + 36, by + 50]);
-      ctx.beginPath(); ctx.ellipse(bx + 36, by + 54, 34, 9, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = s.hop === 1 ? '#ffb703' : 'rgba(255,183,3,0.85)';
-      ctx.lineWidth = s.hop === 1 ? 5 : 4;
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    // Joss -> Archer -> Wraith is the spine; Archer -> Imp branches.
-    const order = [0, 1, 2];
-    for (const i of order) if (pts[i]) ctx.lineTo(pts[i][0], pts[i][1]);
-    if (pts[3]) { ctx.moveTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[3][0], pts[3][1]); }
-    ctx.strokeStyle = 'rgba(255,183,3,0.95)'; ctx.lineWidth = 3.5;
-    ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
   }
   // Nameplates last, on top of every figure: big silhouettes must
   // never swallow a plate. Name + HP + bar, nothing else on tiles.
@@ -437,36 +400,31 @@ function drawBoard(st) {
     tx(u.boss ? '2ND VOICE ' + u.hp : (SHORT[u.name] || u.name) + ' ' + u.hp,
       plateX, plateY + 8, 13.5, '#fff', true, 'center');
   }
-  // Forecast kills read as pictures, not tags: a flame burst over
-  // each foe the order kills now (the exact maths is in the panel).
-  if (fc) for (const h of fc.hits) {
-    if (!h.kills) continue;
-    const [bx, by] = tileTop(st, h.unit.x, h.unit.y);
-    const fx = bx + 62, fy = by - 6;
-    poly([[fx, fy - 26], [fx + 11, fy - 2], [fx, fy + 6], [fx - 11, fy - 2]], '#ff8500', '#c81e2b');
-    poly([[fx, fy - 15], [fx + 6, fy - 2], [fx, fy + 3], [fx - 6, fy - 2]], '#ffd670');
-  }
-  // The pending echo itself: a translucent ghost flame hovering over
-  // Joss, inside the red dashed ring — his own fireball, coming back.
+  // The ONE overlay story (r21): the pending echo as a single red
+  // dashed arc from Mira onto Joss — her own fireball coming back
+  // in 2 turns — landing inside his gold T-2 ring + badge. No
+  // other token, ring, square or flame sits on the tiles; the
+  // panel prices the 18 HP and the conduct chain it would start.
   const deadly = ghosts.find(g => g.friendly && g.echo.skill === 'Fireball');
   if (deadly && st.screen === 'battle') {
+    const caster = byId(st, deadly.echo.unitId);
+    const [cbx, cby] = tileTop(st, caster.x, caster.y);
     const [bx, by] = tileTop(st, deadly.x, deadly.y);
-    // Red dashed target ring at Joss's feet, drawn over the figures
-    // so the echo's landing spot cannot be missed.
-    ctx.beginPath(); ctx.ellipse(bx + 36, by + 54, 36, 9, 0, 0, Math.PI * 2);
+    const x0 = cbx + 58, y0 = cby - 18;      // Mira's raised flame hand
+    const x1 = bx + 36, y1 = by - 46;        // just above Joss's head
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 74;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(mx, my, x1, y1);
     ctx.strokeStyle = '#ff4757'; ctx.lineWidth = 4.5;
-    ctx.setLineDash([9, 6]); ctx.stroke(); ctx.setLineDash([]);
-    // r18 board depth cue: ONE solid accent ring + T-2 badge on Joss
-    // only, so the echo landing reads on the map, not just the panel.
+    ctx.setLineDash([11, 7]); ctx.stroke(); ctx.setLineDash([]);
+    // Arrowhead where the arc lands on Joss.
+    poly([[x1, y1 + 16], [x1 - 10, y1 - 4], [x1 + 10, y1 - 4]], '#ff4757', '#fff');
+    // Gold T-2 ring at Joss's feet + badge: the echo landing spot.
     ctx.beginPath(); ctx.ellipse(bx + 36, by + 54, 44, 11.5, 0, 0, Math.PI * 2);
     ctx.strokeStyle = '#ffd670'; ctx.lineWidth = 3.5; ctx.stroke();
     rr(bx + 52, by - 52, 38, 20, 9, '#c81e2b', '#fff');
     tx('T-2', bx + 71, by - 41.5, 13, '#fff', true, 'center');
-    const fx = bx + 36, fy = by - 34;
-    ctx.globalAlpha = 0.82;
-    poly([[fx, fy - 30], [fx + 14, fy], [fx, fy + 10], [fx - 14, fy]], '#ff4757', '#fff');
-    poly([[fx, fy - 17], [fx + 7, fy], [fx, fy + 5], [fx - 7, fy]], '#ffd670');
-    ctx.globalAlpha = 1;
   }
 }
 
