@@ -1,4 +1,10 @@
-// ORDER ECHO r28 rendering (de-densed sheet: r27 headline/
+// ORDER ECHO r30 rendering (ART-DIRECTION lever on r28 40a6afa:
+// r29 gate HOLD — look "flat, generic fantasy archetypes borrowed
+// from stock" vs lufiaq cohesive art direction; r30 = THE DROWNED
+// CHOIR: bell-bodied masked cast, translucent echo-double behind
+// every unit, bone/brass/ink-teal/vermilion/steam palette across
+// units+terrain+panel; r28 headline/badges/sidebar/numbers frozen).
+// Base r28 rendering (de-densed sheet: r27 headline/
 // badges/cluster-spread on r26 muted ground, sidebar non-number
 // text cut hard, 3 badges total, T-2 one convention; r27 gate:
 // internal 0.65 decisive but bracket legs 0.70->0.50 density).
@@ -87,152 +93,216 @@ function line(x1, y1, x2, y2, color, w) {
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
   ctx.strokeStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round'; ctx.stroke();
 }
+// ---- r30 ART DIRECTION: THE DROWNED CHOIR ---------------------------
+// One visual language everywhere: a flooded bell-foundry. Bone, brass,
+// ink-teal, vermilion (the echo that hurts you), steam-cyan (wet).
+// Every unit is a bell-bodied echo-caller wearing a bone mask, and
+// every unit drags its translucent ECHO-DOUBLE behind it — the order
+// it gave 2 turns ago, made visible. No googly eyes, no bellies, no
+// stock knight/archer/wraith/imp: silhouettes are invented from the
+// mechanic (bell bodies, kettle hoods, antler bells, stacked mouths).
+const INK = '#16262e', BONE = '#f3ead2', BRASS = '#d9a441',
+  VERM = '#d63a2a', STEAM = '#7fd4d8';
+function bellGlyph(x, y, r, fill) { // the motif: a little brass bell
+  poly([[x - r, y + r * 0.7], [x - r * 0.55, y - r * 0.8],
+        [x + r * 0.55, y - r * 0.8], [x + r, y + r * 0.7]], fill || BRASS, INK);
+  circ(x, y + r * 0.95, r * 0.32, INK);
+}
+function echoArcs(x, y, r, col) { // concentric sound rings, open toward facing
+  ctx.strokeStyle = col; ctx.lineCap = 'round';
+  for (const [rr2, lw] of [[r, 2.6], [r * 1.45, 2]]) {
+    ctx.beginPath(); ctx.ellipse(x, y, rr2, rr2 * 0.82, 0, -0.9, 0.9);
+    ctx.lineWidth = lw; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y, rr2, rr2 * 0.82, 0, Math.PI - 0.9, Math.PI + 0.9);
+    ctx.stroke();
+  }
+}
+function maskFace(cx, cy, s, dir, tint) { // bone mask, ink slit eyes
+  ctx.beginPath(); ctx.ellipse(cx, cy, 8.6 * s, 10.6 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = tint || BONE; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
+  line(cx - 4.6 * s, cy - 3.4 * s, cx - 4.6 * s, cy + 1.6 * s, INK, 2.6 * s);
+  line(cx + 4.6 * s, cy - 3.4 * s, cx + 4.6 * s, cy + 1.6 * s, INK, 2.6 * s);
+  circ(cx + dir * 4.6 * s, cy - 1 * s, 1.15 * s, VERM); // one vermilion pupil
+  line(cx - 2.6 * s, cy + 5.6 * s, cx + 2.6 * s, cy + 5.6 * s, INK, 2 * s);
+}
+function bellRobe(cx, cy, s, w, col, dark) { // flared bell body, scalloped hem
+  const top = cy - 9 * s, hem = cy + 20 * s;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.52 * s, top);
+  ctx.quadraticCurveTo(cx - w * s, cy + 4 * s, cx - w * s, hem);
+  for (let i = 0; i < 4; i++)
+    ctx.quadraticCurveTo(cx + (-w + (i + 0.5) * w / 2) * s, hem - 4.6 * s,
+      cx + (-w + (i + 1) * w / 2) * s, hem);
+  ctx.quadraticCurveTo(cx + w * s, cy + 4 * s, cx + w * 0.52 * s, top);
+  ctx.quadraticCurveTo(cx, top - 5 * s, cx - w * 0.52 * s, top);
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  ctx.strokeStyle = dark; ctx.lineWidth = 3.6; ctx.stroke();
+  // Two-tone shade: ink wash down the trailing side.
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = 'rgba(10,24,32,0.28)';
+  ctx.fillRect(cx, top - 8 * s, w * s, 40 * s);
+  ctx.restore();
+  line(cx - w * 0.8 * s, hem - 5.5 * s, cx + w * 0.8 * s, hem - 5.5 * s, BRASS, 2.4 * s);
+}
 function drawFigure(u, cx, cy, s) {
   s = s || 1;
   const hero = u.side === 'hero';
   const dir = hero ? 1 : -1;
-  const dark = hero ? '#123524' : '#3d0a10';
-  // Ground shadow.
+  const dark = INK;
+  const kind = u.boss ? 'boss' : (hero ? u.classId : u.name);
+  // Ground shadow + echo rings at the feet (sound pooling on wet stone).
   ctx.beginPath(); ctx.ellipse(cx, cy + 21 * s, 19 * s, 5.5 * s, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
-  const kind = u.boss ? 'boss' : (hero ? u.classId : u.name);
-  if (kind === 'Hush Hound') { // quadruped beast
-    poly([[cx-20*s,cy+2*s],[cx+8*s,cy-4*s],[cx+16*s,cy+4*s],[cx+10*s,cy+13*s],[cx-14*s,cy+13*s]], u.color, dark);
-    circ(cx - 17*s, cy - 6*s, 9*s, u.color, dark); // head (faces left)
-    poly([[cx-24*s,cy-12*s],[cx-19*s,cy-22*s],[cx-14*s,cy-12*s]], u.color, dark); // ear
-    poly([[cx-24*s,cy-2*s],[cx-31*s,cy+2*s],[cx-23*s,cy+5*s]], '#e8e4da', dark); // snout
-    circ(cx - 20*s, cy - 9*s, 4.6*s, '#ffffff', dark); // big googly eye
-    circ(cx - 21*s, cy - 9*s, 2.3*s, '#10222e');
-    circ(cx - 21.8*s, cy - 10*s, 0.9*s, '#ffffff');
-    poly([[cx-27*s,cy+4*s],[cx-24*s,cy+8*s],[cx-21*s,cy+4*s]], '#ffffff', dark); // fang
-    circ(cx - 2*s, cy + 4*s, 3.4*s, 'rgba(255,255,255,0.35)'); // stone spots
-    circ(cx + 7*s, cy + 8*s, 2.6*s, 'rgba(255,255,255,0.35)');
-    line(cx + 14*s, cy, cx + 25*s, cy - 14*s, u.color, 5*s); // tail
-    line(cx - 12*s, cy + 12*s, cx - 13*s, cy + 21*s, dark, 4*s);
-    line(cx + 8*s, cy + 12*s, cx + 9*s, cy + 21*s, dark, 4*s);
+  ctx.beginPath(); ctx.ellipse(cx, cy + 21 * s, 23 * s, 7 * s, 0, 0.15, Math.PI - 0.15);
+  ctx.strokeStyle = hero ? 'rgba(127,212,216,0.75)' : 'rgba(255,120,100,0.75)';
+  ctx.lineWidth = 2.2; ctx.stroke();
+  // THE ECHO-DOUBLE: translucent second self trailing behind facing,
+  // ringed — every order on this board is already coming back.
+  const gx = cx - dir * 19 * s, gy = cy - 8 * s;
+  ctx.save(); ctx.globalAlpha = u.boss ? 0.38 : 0.36;
+  bellRobe(gx, gy, s * 0.94, u.boss ? 24 : 17,
+    hero ? STEAM : '#ff8a70', hero ? '#2e7d8c' : '#a8321f');
+  ctx.beginPath(); ctx.ellipse(gx, gy - 15 * s, 7.6 * s, 9.4 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = hero ? '#dff6f4' : '#ffe2d8'; ctx.fill();
+  ctx.restore();
+  echoArcs(gx, gy - 13 * s, 11 * s,
+    hero ? 'rgba(127,212,216,0.8)' : 'rgba(255,138,112,0.85)');
+
+  if (kind === 'Hush Hound') { // drowned eel-hound, bell collar, fin ears
+    poly([[cx-22*s,cy+6*s],[cx-6*s,cy-6*s],[cx+14*s,cy-4*s],[cx+20*s,cy+6*s],
+          [cx+12*s,cy+14*s],[cx-14*s,cy+14*s]], u.color, dark);
+    ctx.beginPath(); ctx.ellipse(cx - 20*s, cy - 4*s, 11*s, 7.5*s, -0.25, 0, Math.PI*2);
+    ctx.fillStyle = u.color; ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 3.4; ctx.stroke();
+    poly([[cx-30*s,cy-1*s],[cx-22*s,cy+3*s],[cx-29*s,cy+6*s]], BONE, dark); // long jaw
+    poly([[cx-16*s,cy-10*s],[cx-10*s,cy-21*s],[cx-6*s,cy-9*s]], STEAM, dark); // fin ear
+    line(cx - 24*s, cy - 6*s, cx - 24*s, cy - 2*s, INK, 2.6*s); // slit eye
+    circ(cx - 13*s, cy + 3*s, 4.6*s, BRASS, dark); // bell collar
+    circ(cx - 13*s, cy + 6.5*s, 1.8*s, INK);
+    for (const ox of [-2, 7]) { // wet sheen arcs on the flank
+      ctx.beginPath(); ctx.arc(cx + ox*s, cy + 4*s, 4.4*s, 0.4, 2.4);
+      ctx.strokeStyle = 'rgba(191,240,242,0.85)'; ctx.lineWidth = 2.2; ctx.stroke();
+    }
+    line(cx + 18*s, cy + 2*s, cx + 28*s, cy - 12*s, u.color, 5*s); // eel tail
+    circ(cx + 28*s, cy - 13*s, 3.4*s, STEAM, dark);
+    line(cx - 12*s, cy + 13*s, cx - 14*s, cy + 21*s, dark, 4*s);
+    line(cx + 10*s, cy + 13*s, cx + 12*s, cy + 21*s, dark, 4*s);
     return;
   }
-  if (kind === 'Bell Wraith') { // floating ghost, wavy hem, hollow eyes
-    ctx.beginPath();
-    ctx.moveTo(cx - 15*s, cy + 18*s);
-    ctx.quadraticCurveTo(cx - 18*s, cy - 16*s, cx, cy - 20*s);
-    ctx.quadraticCurveTo(cx + 18*s, cy - 16*s, cx + 15*s, cy + 18*s);
-    for (let i = 0; i < 4; i++)
-      ctx.quadraticCurveTo(cx + (11 - i * 7.5)*s, cy + 11*s, cx + (7.5 - i * 7.5)*s, cy + 18*s);
-    ctx.closePath(); ctx.fillStyle = 'rgba(140,180,255,0.92)'; ctx.fill();
-    ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.stroke();
-    circ(cx - 6.5*s, cy - 8*s, 4.8*s, '#ffffff', dark); // googly eyes
-    circ(cx + 6.5*s, cy - 8*s, 4.8*s, '#ffffff', dark);
-    circ(cx - 7.5*s, cy - 8*s, 2.4*s, '#10222e'); circ(cx + 5.5*s, cy - 8*s, 2.4*s, '#10222e');
-    circ(cx, cy + 4*s, 3.6*s, '#10222e'); // hollow mouth
-    circ(cx - 9*s, cy + 1*s, 3*s, 'rgba(255,143,171,0.8)'); // cheeks
-    circ(cx + 9*s, cy + 1*s, 3*s, 'rgba(255,143,171,0.8)');
-    circ(cx + 18*s, cy - 2*s, 7*s, '#ffd670', dark); // its bell
+  if (kind === 'Bell Wraith') { // a bell that learned to float; hollow mouth
+    ctx.save(); ctx.globalAlpha = 0.94;
+    bellRobe(cx, cy + 2*s, s, 17, '#8fc7d9', dark);
+    ctx.restore();
+    poly([[cx-8*s,cy-16*s],[cx,cy-27*s],[cx+8*s,cy-16*s]], BRASS, dark); // bell crown
+    maskFace(cx, cy - 9*s, s * 0.92, dir, '#eaf6f4');
+    ctx.beginPath(); ctx.ellipse(cx, cy + 11*s, 6.4*s, 4.6*s, 0, 0, Math.PI*2);
+    ctx.fillStyle = INK; ctx.fill(); // the hollow bell mouth
+    circ(cx, cy + 13.5*s, 2.6*s, BRASS, dark); // clapper tongue
+    bellGlyph(cx + 19*s, cy - 4*s, 6*s);
     return;
   }
-  if (kind === 'Static Imp') { // small horned winged imp
-    poly([[cx-4*s,cy-2*s],[cx-24*s,cy-16*s],[cx-18*s,cy+2*s],[cx-26*s,cy+4*s],[cx-6*s,cy+10*s]], '#9d4edd', dark);
-    poly([[cx+4*s,cy-2*s],[cx+24*s,cy-16*s],[cx+18*s,cy+2*s],[cx+26*s,cy+4*s],[cx+6*s,cy+10*s]], '#9d4edd', dark);
-    poly([[cx-11*s,cy+20*s],[cx,cy-8*s],[cx+11*s,cy+20*s]], u.color, dark);
-    circ(cx, cy - 12*s, 9*s, '#ffb703', dark);
-    poly([[cx-9*s,cy-17*s],[cx-15*s,cy-27*s],[cx-4*s,cy-20*s]], '#5a189a', dark);
-    poly([[cx+9*s,cy-17*s],[cx+15*s,cy-27*s],[cx+4*s,cy-20*s]], '#5a189a', dark);
-    circ(cx - 4*s, cy - 13*s, 3.6*s, '#ffffff', dark); // googly eyes
-    circ(cx + 4*s, cy - 13*s, 3.6*s, '#ffffff', dark);
-    circ(cx - 4.5*s, cy - 13*s, 1.9*s, '#10222e'); circ(cx + 3.5*s, cy - 13*s, 1.9*s, '#10222e');
-    poly([[cx-3*s,cy-6*s],[cx,cy-2*s],[cx+3*s,cy-6*s]], '#ffffff', dark); // fang grin
-    line(cx + 8*s, cy + 16*s, cx + 20*s, cy + 22*s, dark, 3*s); // tail
+  if (kind === 'Static Imp') { // kettle imp: steam horns, spout tail
+    bellRobe(cx, cy + 3*s, s, 13, u.color, dark);
+    maskFace(cx, cy - 11*s, s * 0.9, dir, '#ffe9c9');
+    for (const sd of [-1, 1]) { // steam-curl horns
+      ctx.beginPath(); ctx.arc(cx + sd*9*s, cy - 20*s, 5.4*s, sd > 0 ? 2.6 : -0.4, sd > 0 ? 5.6 : 2.6);
+      ctx.strokeStyle = STEAM; ctx.lineWidth = 3.4*s; ctx.lineCap = 'round'; ctx.stroke();
+    }
+    bellGlyph(cx, cy + 7*s, 5*s);
+    line(cx + 10*s, cy + 15*s, cx + 21*s, cy + 20*s, dark, 3*s); // spout tail
+    circ(cx + 22*s, cy + 19*s, 3*s, STEAM, dark);
     return;
   }
-  // Humanoid creature: wide bell cloak, pale belly, stubby arms,
-  // boots, big head with googly eyes — a character, not a token.
   const bs = u.boss ? 1.38 : 1;
-  // Arms behind the cloak, hands out.
-  line(cx - 13*s*bs, cy + 2*s, cx - 22*s*bs, cy + 12*s, u.color, 7*s);
-  line(cx + 13*s*bs, cy + 2*s, cx + 22*s*bs, cy + 12*s, u.color, 7*s);
-  circ(cx - 22*s*bs, cy + 13*s, 4*s, '#f2c49b', dark);
-  circ(cx + 22*s*bs, cy + 13*s, 4*s, '#f2c49b', dark);
-  poly([[cx-21*s*bs,cy+21*s],[cx-15*s*bs,cy-6*s],[cx-7*s*bs,cy-11*s],
-        [cx+7*s*bs,cy-11*s],[cx+15*s*bs,cy-6*s],[cx+21*s*bs,cy+21*s]], u.color, dark);
-  // Pale belly panel + belt, so the body reads round, not flat.
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + 10*s, 9.5*s*bs, 10.5*s, 0, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,248,230,0.88)'; ctx.fill();
-  ctx.strokeStyle = dark; ctx.lineWidth = 2.4; ctx.stroke();
-  line(cx - 15*s*bs, cy + 1*s, cx + 15*s*bs, cy + 1*s, dark, 3.2*s); // belt
-  circ(cx, cy + 1*s, 3.2*s, '#ffd670', dark); // buckle
-  // Boots poking out under the hem.
-  rr(cx - 15*s*bs, cy + 19*s, 11*s, 5.5*s, 2.5*s, dark);
-  rr(cx + 4*s*bs, cy + 19*s, 11*s, 5.5*s, 2.5*s, dark);
-  // Shoulder pads.
-  circ(cx - 14*s*bs, cy - 5*s, 6*s, u.color, dark);
-  circ(cx + 14*s*bs, cy - 5*s, 6*s, u.color, dark);
-  circ(cx, cy - 16*s, 10.5*s*bs, '#f2c49b', dark); // big head
-  // Googly eyes are drawn after the kind gear below, so hoods and
-  // helms never swallow the face.
-  if (kind === 'boss') { // crowned hood, two mouths = echoes fire twice
-    poly([[cx-13*s,cy-16*s],[cx-10*s,cy-32*s],[cx-4*s,cy-21*s],[cx,cy-34*s],[cx+5*s,cy-21*s],[cx+11*s,cy-32*s],[cx+13*s,cy-16*s]], '#ffd670', dark);
-    circ(cx - 4.5*s, cy - 15*s, 4*s, '#ffffff', dark); // boss googly eyes, red pupils
-    circ(cx + 4.5*s, cy - 15*s, 4*s, '#ffffff', dark);
-    circ(cx - 4.5*s, cy - 15*s, 2.2*s, '#c81e2b'); circ(cx + 4.5*s, cy - 15*s, 2.2*s, '#c81e2b');
-    rr(cx - 6*s, cy - 8*s, 12*s, 3.5*s, 2, '#3d0a10');
-    rr(cx - 6*s, cy + 4*s, 12*s, 3.5*s, 2, '#ffd670'); // second mouth on chest
-    circ(cx + 24*s, cy - 6*s, 9*s, '#e0aaff', dark); // tolling orb
-    circ(cx - 24*s, cy - 6*s, 9*s, '#e0aaff', dark);
-    circ(cx + 24*s, cy - 6*s, 3.5*s, '#7b2d8b'); circ(cx - 24*s, cy - 6*s, 3.5*s, '#7b2d8b');
-  } else if (kind === 'pyre') { // flame in raised hand
-    poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], '#7f1d1d', dark);
-    line(cx + 8*s, cy + 4*s, cx + 17*s, cy - 10*s, '#f2c49b', 4*s);
-    poly([[cx+22*s,cy-34*s],[cx+33*s,cy-12*s],[cx+22*s,cy-4*s],[cx+11*s,cy-12*s]], '#ff8500', '#c81e2b');
-    poly([[cx+21*s,cy-21*s],[cx+26*s,cy-11*s],[cx+21*s,cy-8*s],[cx+16*s,cy-11*s]], '#ffd670');
-  } else if (kind === 'kite' || kind === 'Echo Archer') { // big bow + arrow
-    poly([[cx-9*s,cy-18*s],[cx,cy-26*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], dark);
-    ctx.beginPath(); ctx.arc(cx + dir*14*s, cy - 2*s, 19.5*s, -1.25, 1.25, dir < 0);
-    ctx.strokeStyle = '#5c374c'; ctx.lineWidth = 3.5*s; ctx.stroke();
-    line(cx + dir*20*s, cy - 17*s, cx + dir*20*s, cy + 13*s, '#fff', 1.6*s);
-    line(cx - dir*2*s, cy - 2*s, cx + dir*26*s, cy - 2*s, '#ffd670', 2.5*s);
-    poly([[cx+dir*26*s,cy-2*s],[cx+dir*19*s,cy-6*s],[cx+dir*19*s,cy+2*s]], '#e8e4da', dark);
-  } else if (kind === 'bell') { // bell worn as helm + clapper staff
-    poly([[cx-11*s,cy-16*s],[cx-7*s,cy-29*s],[cx+7*s,cy-29*s],[cx+11*s,cy-16*s]], '#ffd670', dark);
-    circ(cx, cy - 14*s, 3*s, '#7a4d00');
-    line(cx + 14*s, cy + 18*s, cx + 14*s, cy - 16*s, '#7a4d00', 3.5*s);
-    circ(cx + 14*s, cy - 19*s, 5.5*s, '#ffd670', dark);
-  } else if (kind === 'mirror') { // tower shield + plume helm
-    poly([[cx-8*s,cy-20*s],[cx+2*s,cy-30*s],[cx+8*s,cy-19*s]], '#e63946', dark);
-    rr(cx + 4*s, cy - 12*s, 17*s, 32*s, 6*s, '#caf0f8', '#4361ee');
-    poly([[cx+12.5*s,cy-8*s],[cx+17*s,cy+2*s],[cx+12.5*s,cy+12*s],[cx+8*s,cy+2*s]], '#4361ee');
-    line(cx - 10*s, cy + 6*s, cx - 19*s, cy - 12*s, '#e8e4da', 3.5*s); // sword
-  } else if (kind === 'thorn') { // antlers + leaf staff
-    line(cx - 5*s, cy - 20*s, cx - 13*s, cy - 30*s, '#5c374c', 3*s);
-    line(cx + 5*s, cy - 20*s, cx + 13*s, cy - 30*s, '#5c374c', 3*s);
-    line(cx - 9*s, cy - 25*s, cx - 15*s, cy - 24*s, '#5c374c', 2.5*s);
-    line(cx + 9*s, cy - 25*s, cx + 15*s, cy - 24*s, '#5c374c', 2.5*s);
-    line(cx + 15*s, cy + 18*s, cx + 15*s, cy - 14*s, '#2f5230', 3.5*s);
-    circ(cx + 15*s, cy - 18*s, 6*s, '#70e000', dark);
-  } else if (kind === 'Twice-Told Knight') { // great helm, plume, sword+shield
-    rr(cx - 9*s, cy - 24*s, 18*s, 17*s, 4*s, '#adb5bd', dark);
-    line(cx - 6*s, cy - 15*s, cx + 6*s, cy - 15*s, '#10222e', 3*s); // visor slit
-    poly([[cx,cy-24*s],[cx+14*s,cy-32*s],[cx+6*s,cy-22*s]], '#e63946', dark);
-    line(cx - 12*s, cy + 8*s, cx - 22*s, cy - 14*s, '#e8e4da', 4*s);
-    rr(cx + 6*s, cy - 6*s, 14*s, 24*s, 5*s, '#6c757d', dark);
-  } else if (kind === 'Repeater') { // twin crossed blades
-    poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], '#3d0a10', dark);
-    line(cx - 16*s, cy + 12*s, cx - 26*s, cy - 14*s, '#e8e4da', 4*s);
-    line(cx + 16*s, cy + 12*s, cx + 26*s, cy - 14*s, '#e8e4da', 4*s);
-    circ(cx - 3.5*s, cy - 15*s, 2*s, '#ffd670'); circ(cx + 3.5*s, cy - 15*s, 2*s, '#ffd670');
-  } else { // generic class: hood + sword (codex/ledger reuse)
-    poly([[cx-9*s,cy-18*s],[cx,cy-27*s],[cx+9*s,cy-18*s],[cx+6*s,cy-13*s],[cx-6*s,cy-13*s]], dark);
-    line(cx + dir*10*s, cy + 8*s, cx + dir*20*s, cy - 14*s, '#e8e4da', 3.5*s);
-  }
-  // Googly eyes + cheeks last, over every hood/helm (boss drew its
-  // own red pair; the knight's visor slit and repeater's glow stay).
-  if (kind !== 'boss' && kind !== 'Twice-Told Knight' && kind !== 'Repeater') {
-    circ(cx - 4.2*s, cy - 13.5*s, 3.6*s, '#ffffff', dark);
-    circ(cx + 4.2*s, cy - 13.5*s, 3.6*s, '#ffffff', dark);
-    circ(cx - 4.2*s + dir*1.2*s, cy - 13.5*s, 1.9*s, '#10222e');
-    circ(cx + 4.2*s + dir*1.2*s, cy - 13.5*s, 1.9*s, '#10222e');
-    circ(cx - 8.2*s, cy - 9*s, 2.4*s, 'rgba(255,120,130,0.75)');
-    circ(cx + 8.2*s, cy - 9*s, 2.4*s, 'rgba(255,120,130,0.75)');
+  const W2 = { pyre: 15, kite: 15, 'Echo Archer': 15, Repeater: 15,
+    bell: 19, mirror: 18, 'Twice-Told Knight': 18, thorn: 16 }[kind] || 16.5;
+  // Arms: sleeves ending in bone hands, one raised toward facing.
+  line(cx - 12*s*bs, cy + 1*s, cx - 20*s*bs, cy + 11*s, u.color, 7*s);
+  circ(cx - 20*s*bs, cy + 12*s, 3.8*s, BONE, dark);
+  bellRobe(cx, cy, s, W2 * bs, u.color, dark);
+  bellGlyph(cx, cy + 8*s, (u.boss ? 7 : 5.4)*s); // chest bell: the choir mark
+  // Boots as clappers under the hem.
+  circ(cx - 9*s*bs, cy + 21.5*s, 3.6*s, INK);
+  circ(cx + 9*s*bs, cy + 21.5*s, 3.6*s, INK);
+
+  if (kind === 'boss') { // THE SECOND VOICE: two stacked bell mouths
+    maskFace(cx, cy - 17*s, s * 1.12, dir, '#f6e8ff');
+    for (let i = -2; i <= 2; i++) bellGlyph(cx + i*9.5*s, cy - 30*s - (2-Math.abs(i))*3*s, 4.6*s);
+    ctx.beginPath(); ctx.ellipse(cx, cy - 6*s, 7.6*s, 3.4*s, 0, 0, Math.PI*2);
+    ctx.fillStyle = INK; ctx.fill(); // first mouth
+    ctx.beginPath(); ctx.ellipse(cx, cy + 15*s, 9.4*s, 4.2*s, 0, 0, Math.PI*2);
+    ctx.fillStyle = VERM; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke();
+    circ(cx, cy + 17.6*s, 3*s, BRASS, dark); // second mouth's clapper
+    bellGlyph(cx - 25*s, cy - 8*s, 8*s); bellGlyph(cx + 25*s, cy - 8*s, 8*s);
+    echoArcs(cx, cy - 17*s, 16*s, 'rgba(224,170,255,0.85)');
+  } else if (kind === 'pyre') { // Mira: kettle hood, bell-flame in hand
+    poly([[cx-10*s,cy-15*s],[cx-6*s,cy-28*s],[cx+7*s,cy-28*s],[cx+10*s,cy-15*s]], '#7f1d1d', dark);
+    line(cx - 8*s, cy - 27*s, cx + 9*s, cy - 27*s, BRASS, 3*s); // kettle rim
+    maskFace(cx, cy - 14*s, s, dir);
+    line(cx + 9*s, cy + 3*s, cx + 18*s, cy - 9*s, BONE, 4.4*s);
+    ctx.beginPath(); ctx.moveTo(cx+23*s, cy-34*s);
+    ctx.quadraticCurveTo(cx+34*s, cy-20*s, cx+30*s, cy-11*s);
+    ctx.quadraticCurveTo(cx+23*s, cy-7*s, cx+16*s, cy-11*s);
+    ctx.quadraticCurveTo(cx+13*s, cy-21*s, cx+23*s, cy-34*s);
+    ctx.closePath(); ctx.fillStyle = '#ff8500'; ctx.fill();
+    ctx.strokeStyle = VERM; ctx.lineWidth = 2.6; ctx.stroke();
+    poly([[cx+23*s,cy-22*s],[cx+28*s,cy-12*s],[cx+18*s,cy-12*s]], '#ffd670');
+    circ(cx + 23*s, cy - 8.5*s, 3*s, INK); // flame's clapper
+    ctx.beginPath(); ctx.arc(cx - 13*s, cy - 24*s, 5*s, 0.6, 4.4); // steam wisp
+    ctx.strokeStyle = 'rgba(220,246,246,0.9)'; ctx.lineWidth = 2.6; ctx.stroke();
+  } else if (kind === 'kite' || kind === 'Echo Archer') { // bent-point hood, bell-metal bow
+    poly([[cx-9*s,cy-14*s],[cx-2*s,cy-29*s],[cx+13*s,cy-24*s],[cx+9*s,cy-14*s]], dark, dark);
+    maskFace(cx, cy - 13*s, s, dir);
+    ctx.beginPath(); ctx.arc(cx + dir*15*s, cy - 2*s, 20*s, -1.25, 1.25, dir < 0);
+    ctx.strokeStyle = BRASS; ctx.lineWidth = 3.8*s; ctx.stroke();
+    line(cx + dir*21*s, cy - 17*s, cx + dir*21*s, cy + 13*s, BONE, 1.6*s);
+    line(cx - dir*2*s, cy - 2*s, cx + dir*27*s, cy - 2*s, VERM, 2.6*s);
+    poly([[cx+dir*27*s,cy-2*s],[cx+dir*20*s,cy-6*s],[cx+dir*20*s,cy+2*s]], BONE, dark);
+    bellGlyph(cx + dir*15*s, cy - 21*s, 4.4*s); // bell on the bow tip
+  } else if (kind === 'bell') { // Senn: the body IS the bell, staff of clappers
+    poly([[cx-12*s,cy-15*s],[cx-7*s,cy-30*s],[cx+7*s,cy-30*s],[cx+12*s,cy-15*s]], BRASS, dark);
+    circ(cx, cy - 31*s, 3.4*s, INK);
+    maskFace(cx, cy - 13*s, s, dir, '#fff3cf');
+    line(cx + 16*s, cy + 19*s, cx + 16*s, cy - 15*s, '#7a4d00', 3.6*s);
+    bellGlyph(cx + 16*s, cy - 19*s, 6.4*s);
+    echoArcs(cx + 16*s, cy - 19*s, 9*s, 'rgba(217,164,65,0.85)');
+  } else if (kind === 'mirror') { // Ilya: bell-shaped mirror shield
+    poly([[cx-8*s,cy-19*s],[cx+3*s,cy-31*s],[cx+9*s,cy-19*s]], VERM, dark);
+    maskFace(cx, cy - 14*s, s, dir);
+    poly([[cx+5*s,cy-13*s],[cx+21*s,cy-13*s],[cx+24*s,cy+16*s],[cx+2*s,cy+16*s]], '#bfe6ea', '#2e6f7e');
+    poly([[cx+13*s,cy-8*s],[cx+18*s,cy+2*s],[cx+13*s,cy+12*s],[cx+8*s,cy+2*s]], '#2e6f7e');
+    bellGlyph(cx + 13*s, cy - 16*s, 4.6*s);
+    line(cx - 11*s, cy + 7*s, cx - 20*s, cy - 11*s, BONE, 3.6*s); // bone sword
+  } else if (kind === 'thorn') { // Wren: antlers hung with little bells
+    maskFace(cx, cy - 14*s, s, dir, '#eef3d8');
+    for (const sd of [-1, 1]) {
+      line(cx + sd*5*s, cy - 21*s, cx + sd*14*s, cy - 32*s, '#4a3220', 3.2*s);
+      line(cx + sd*10*s, cy - 27*s, cx + sd*17*s, cy - 26*s, '#4a3220', 2.6*s);
+      bellGlyph(cx + sd*15*s, cy - 22*s, 4.2*s);
+    }
+    line(cx + 16*s, cy + 19*s, cx + 16*s, cy - 13*s, '#2f5230', 3.6*s);
+    circ(cx + 16*s, cy - 17*s, 6*s, '#70e000', dark);
+    bellGlyph(cx + 16*s, cy - 8*s, 4*s);
+  } else if (kind === 'Twice-Told Knight') { // cracked bell helm, bell shield
+    poly([[cx-11*s,cy-13*s],[cx-8*s,cy-28*s],[cx+8*s,cy-28*s],[cx+11*s,cy-13*s]], '#c3d2d8', dark);
+    line(cx - 6*s, cy - 18*s, cx + 6*s, cy - 18*s, INK, 3.4*s); // visor slit
+    line(cx + 3*s, cy - 27*s, cx + 6*s, cy - 20*s, INK, 2*s); // the crack
+    circ(cx, cy - 11*s, 2.8*s, VERM); // clapper mouth
+    poly([[cx+6*s,cy-6*s],[cx+20*s,cy-6*s],[cx+22*s,cy+17*s],[cx+4*s,cy+17*s]], '#8fa5ae', dark);
+    bellGlyph(cx + 13*s, cy + 3*s, 5.4*s);
+    line(cx - 12*s, cy + 8*s, cx - 22*s, cy - 13*s, BONE, 4*s);
+  } else if (kind === 'Repeater') { // two masks: his, and the echo's
+    poly([[cx-10*s,cy-14*s],[cx-5*s,cy-28*s],[cx+8*s,cy-28*s],[cx+10*s,cy-14*s]], '#2b1035', dark);
+    maskFace(cx + 3*s, cy - 14*s, s * 0.94, dir, '#ffe2d8');
+    ctx.save(); ctx.globalAlpha = 0.55;
+    maskFace(cx - 9*s, cy - 19*s, s * 0.8, dir, '#ffb59d');
+    ctx.restore();
+    line(cx - 15*s, cy + 12*s, cx - 25*s, cy - 13*s, BONE, 4*s);
+    line(cx + 15*s, cy + 12*s, cx + 25*s, cy - 13*s, BONE, 4*s);
+  } else { // generic class (codex/ledger): hood + bone sword + chest bell
+    poly([[cx-9*s,cy-14*s],[cx,cy-28*s],[cx+9*s,cy-14*s]], dark, dark);
+    maskFace(cx, cy - 13*s, s, dir);
+    line(cx + dir*11*s, cy + 8*s, cx + dir*21*s, cy - 13*s, BONE, 3.6*s);
   }
 }
 
@@ -291,7 +361,7 @@ function drawBackdrop(st) {
   // distant echo-bell towers in fog, floating echo rings (orders not
   // yet fired) over the table. Calm sky above the blocks, no text.
   const g = ctx.createLinearGradient(0, BOARD.y, 0, BOARD.y + BOARD.h);
-  g.addColorStop(0, '#2e7d96'); g.addColorStop(0.5, '#1b5568'); g.addColorStop(1, '#0e3547');
+  g.addColorStop(0, '#2a6b7a'); g.addColorStop(0.5, '#17485a'); g.addColorStop(1, '#0c2c3a');
   rr(BOARD.x, BOARD.y, BOARD.w, BOARD.h, 12, g);
   ctx.save();
   ctx.beginPath(); ctx.roundRect(BOARD.x, BOARD.y, BOARD.w, BOARD.h, 12); ctx.clip();
@@ -300,6 +370,21 @@ function drawBackdrop(st) {
     ctx.fillRect(tx0, 400 - th0, tw0, th0 + 120);
     poly([[tx0 - 6, 400 - th0], [tx0 + tw0 / 2, 400 - th0 - 28], [tx0 + tw0 + 6, 400 - th0]], 'rgba(9,32,42,0.45)');
     circ(tx0 + tw0 / 2, 400 - th0 + 18, 6, 'rgba(255,214,112,0.55)');
+  }
+  // r30: great choir bells hanging over the flooded board + steam.
+  for (const [bx2, by2, br2] of [[120, 46, 26], [700, 40, 21], [398, 26, 15]]) {
+    line(bx2, 4, bx2, by2 - br2, 'rgba(9,32,42,0.6)', 3);
+    ctx.save(); ctx.globalAlpha = 0.5;
+    poly([[bx2 - br2, by2 + br2 * 0.72], [bx2 - br2 * 0.55, by2 - br2 * 0.85],
+          [bx2 + br2 * 0.55, by2 - br2 * 0.85], [bx2 + br2, by2 + br2 * 0.72]], '#0d2f3d');
+    ctx.restore();
+    circ(bx2, by2 + br2 * 0.95, br2 * 0.2, 'rgba(217,164,65,0.65)');
+    echoArcs(bx2, by2, br2 * 1.25, 'rgba(127,212,216,0.35)');
+  }
+  ctx.strokeStyle = 'rgba(191,240,242,0.16)'; ctx.lineWidth = 1.6; // rain
+  for (let i = 0; i < 46; i++) {
+    const rx2 = 24 + ((i * 167) % 700), ry2 = 18 + ((i * 89) % 500);
+    line(rx2, ry2, rx2 - 4, ry2 + 13, 'rgba(191,240,242,0.16)', 1.6);
   }
   for (const [rx, ry, r, col] of [[84, 52, 20, 'rgba(127,200,220,0.55)'],
       [664, 60, 15, 'rgba(224,170,255,0.6)'], [596, 34, 10, 'rgba(255,214,112,0.55)'],
@@ -323,7 +408,7 @@ function drawTile(st, x, y) {
   // stops fighting the pieces; a whisper of checker keeps the
   // grid parseable. Terrain identity rides on the decor icons
   // and the priced chips, not on saturated tile fills.
-  const top = mix(t.color, '#ccd2ba', (x + y) % 2 ? 0.70 : 0.64);
+  const top = mix(t.color, '#d6cfb2', (x + y) % 2 ? 0.72 : 0.65); // r30 bone ground
   // Front + side faces of the extruded block, then the top.
   poly([[bx, by + P], [bx + P, by + P], [bx + P, by + P + d], [bx, by + P + d]],
     shade(top, 0.74));
@@ -356,6 +441,8 @@ function drawTile(st, x, y) {
       ctx.beginPath(); ctx.arc(cx - 14, cy + oy, 9, 0.25, 2.7); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx + 13, cy + oy, 9, 0.25, 2.7); ctx.stroke();
     }
+    ctx.strokeStyle = 'rgba(220,246,246,0.9)'; ctx.lineWidth = 2.4; // steam curl
+    ctx.beginPath(); ctx.arc(cx, cy - 14, 6, 0.4, 4.6); ctx.stroke();
   } else if (t.name === 'High Ground' || t.name === 'Storm Ridge') {
     poly([[cx - 24, cy - 4], [cx - 15, cy - 20], [cx - 6, cy - 4]], '#fff3c4');
   } else if (t.name === 'Echo Well') {
@@ -433,7 +520,7 @@ function drawBoard(st) {
   // Nameplates last, on top of every figure: big silhouettes must
   // never swallow a plate. Name + HP + bar, nothing else on tiles.
   for (const { u, bw, plateX, plateY } of plates) {
-    rr(plateX - bw / 2, plateY, bw, 20, 6, 'rgba(8,20,30,0.96)', 'rgba(255,255,255,0.85)');
+    rr(plateX - bw / 2, plateY, bw, 20, 6, 'rgba(14,28,36,0.97)', '#d9a441');
     rr(plateX - bw / 2 + 2, plateY + 15, (bw - 4) * Math.max(0, u.hp / u.maxHp), 3.5, 2,
       u.side === 'hero' ? '#2ecc71' : '#e63946');
     const SHORT = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer',
@@ -493,7 +580,7 @@ function drawRight(st) {
   // with whitespace — ENEMY INTENTS + BOSS + UNDO live in the
   // compact footer strip under the board (drawIntentStrip).
   const X = PANEL.x + 14, Wd = PANEL.w - 28; // 770, 232
-  rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 12, '#fdfaf2', '#d8c9a3');
+  rr(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 12, '#f6efdb', '#b98a2e');
   tx('ORDER ECHO', X, 30, 24, '#14213d', true);
   tx('17/36 · R6', X + Wd, 30, 12, '#7a4d00', true, 'right');
   line(X, 44, X + Wd, 44, '#c9a227', 3);
@@ -503,7 +590,7 @@ function drawRight(st) {
   const SHORT2 = { 'Hush Hound': 'Hound', 'Echo Archer': 'Archer',
     'Bell Wraith': 'Wraith', 'Twice-Told Knight': 'Knight', 'Static Imp': 'Imp' };
   const chainBox = (y) => {
-    rr(X, y, Wd, 112, 9, '#e8fbff', '#0e7490');
+    rr(X, y, Wd, 112, 9, '#e2f2f0', '#2e7d8c');
     const f2 = orderForecast(st);
     const pend = st.echoes.filter(e => !e.cancelled).length;
     tx('CHAIN FORECAST T-2 \u00B7 ' + pend + ' echoes',
@@ -522,9 +609,9 @@ function drawRight(st) {
       tx('\u2192 ' + hop2[0].via + ' ' + hop2[0].dmg + ' \u2192 ' +
         hop2.map(s => (SHORT2[s.unit.name] || s.unit.name) + ' ' +
           s.unit.hp + '\u2192' + s.hpAfter).join(' \u00B7 '),
-        X + 10, y + 84, 11, '#14213d', true);
+        X + 10, y + 84, 10.5, '#14213d', true);
     tx('WHY: Tolling 13\u21927 halved by Forest, no miss',
-      X + 10, y + 104, 10.5, '#374151');
+      X + 10, y + 104, 10, '#374151');
   };
   // Resolved sheet: the decision explained in complete lines.
   const whyBox = (y) => {
@@ -561,7 +648,7 @@ function drawRight(st) {
   // NO MISS forecast + combo maths + terrain chips, numbers frozen
   // from r18; the panel around them is what shrank.
   const fc = orderForecast(st);
-  rr(X, 116, Wd, 146, 9, '#e3f0ff', '#1d5fc4');
+  rr(X, 116, Wd, 146, 9, '#e8eef2', '#2e5f7e');
   tx('NO MISS \u2014 Mira Fireball 14', X + 12, 138, 14.5, '#1d5fc4', true);
   tx('Hound 15: 24 = 14+2+4+4 \u2192 KILL', X + 12, 164, 12.5, '#14213d', true);
   tx('   +2 high \u00B7 +4 steam \u00B7 +4 combo', X + 12, 183, 12, '#555');

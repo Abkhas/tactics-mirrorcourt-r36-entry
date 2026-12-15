@@ -1,8 +1,8 @@
 # ORDER ECHO — every order refires at T-2 as a second unit: your fireball echoes onto Joss for 18 exact (24→6 HP in 2 turns) or pay 9 HP to cancel your own echo before it burns your flank; NO MISS exact forecast, 3 priced decisions, chain forecast, terrain-priced board — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r28-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r28-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r30-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r30-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -49,15 +49,18 @@ intent, the boss law-break and UNDO:
   Wraith→Senn 6, Knight→Ilya 7, Imp→Wren 5) and the boss law-break
   (THE SECOND VOICE: echoes fire TWICE 18+18; Toll→Senn 8 exact).
   7 echoes pending, counted in the footer.
-- **Raised-block diorama board, muted ground** — terrain muted to
-  a near-uniform pale ground (faint hue tint + decor icons label
-  each tile) so silhouettes and nameplates read first, figures
-  spread so no cluster overlaps, tile height is the terrain price: high
-  ground stands tall, shallows sink, hush lies flat, bell stone
-  rings; big-eyed creature figures with bellies, arms and boots
-  stand on block tops, boss dominant, nameplates only — no text
-  tags, aim squares, flames or status tokens on the grid, just
-  the dashed echo arc and the 3 gold chain outlines.
+- **The Drowned Choir — one art direction** — a flooded bell-foundry
+  in bone, brass, ink-teal, vermilion and steam-cyan across units,
+  terrain and panel: every unit is a bell-bodied, bone-masked
+  echo-caller (antler bells, kettle hood, bell helm, stacked boss
+  mouths) dragging its translucent echo-double behind it, ringed
+  like a sound; great choir bells hang over the board, rain and
+  steam curl off the wet tiles. Terrain muted to a near-uniform
+  bone ground so silhouettes and nameplates read first, tile
+  height is the terrain price: high ground stands tall, shallows
+  sink, hush lies flat, bell stone rings; nameplates only — no
+  text tags, aim squares or status tokens on the grid, just the
+  dashed echo arc and the 3 gold chain outlines.
 - **UNDO (U) free** before you confirm an order; nothing is locked
   until Enter.
 - **Blind pressing is negative-EV** — spamming area skills echoes onto
