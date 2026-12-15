@@ -1,4 +1,8 @@
-// ORDER ECHO r27 rendering (different lever vs r26 c8f59fe:
+// ORDER ECHO r28 rendering (de-densed sheet: r27 headline/
+// badges/cluster-spread on r26 muted ground, sidebar non-number
+// text cut hard, 3 badges total, T-2 one convention; r27 gate:
+// internal 0.65 decisive but bracket legs 0.70->0.50 density).
+// Base r27 rendering (different lever vs r26 c8f59fe:
 // cast/feedback + map-law headline + on-board conduction,
 // attacking r26 verdict residuals — look narrowly lost both
 // bracket legs, Archer/Wraith/Imp still adjacent, effect
@@ -478,9 +482,8 @@ function drawBoard(st) {
     };
     badge('Echo Archer', 'WET +4 STEAM \u2192 9', '#0e7490', 86);
     badge('Bell Wraith', 'BELL RING 5', '#7a4d00');
-    // On-board timeline: time-as-position seen, not just read.
-    rr(16, 14, 196, 26, 13, 'rgba(8,20,30,0.92)', '#ffd670');
-    tx('NOW \u25B8 T+2 ECHO 18', 114, 27.5, 13.5, '#ffd670', true, 'center');
+    // r28: timeline pill removed (badge budget: ECHO/WET/BELL = 3
+    // total; T-2 is the one convention everywhere, headline+badge).
   }
 }
 
@@ -503,8 +506,8 @@ function drawRight(st) {
     rr(X, y, Wd, 112, 9, '#e8fbff', '#0e7490');
     const f2 = orderForecast(st);
     const pend = st.echoes.filter(e => !e.cancelled).length;
-    tx('CHAIN FORECAST T+2 \u00B7 ' + pend + ' echoes \u00B7 relics ' + st.relicCharges,
-      X + 10, y + 18, 10.5, '#0e7490', true);
+    tx('CHAIN FORECAST T-2 \u00B7 ' + pend + ' echoes',
+      X + 10, y + 20, 12, '#0e7490', true);
     const v = f2.chainEcho.victims[0];
     tx('\u2192 echo ' + v.total + ' \u2192 ' + v.unit.name + ' ' + v.unit.hp +
       '\u2192' + v.hpAfter + ' HP', X + 10, y + 40, 13.5, '#14213d', true);
@@ -519,9 +522,9 @@ function drawRight(st) {
       tx('\u2192 ' + hop2[0].via + ' ' + hop2[0].dmg + ' \u2192 ' +
         hop2.map(s => (SHORT2[s.unit.name] || s.unit.name) + ' ' +
           s.unit.hp + '\u2192' + s.hpAfter).join(' \u00B7 '),
-        X + 10, y + 82, 10.5, '#14213d', true);
+        X + 10, y + 84, 11, '#14213d', true);
     tx('WHY: Tolling 13\u21927 halved by Forest, no miss',
-      X + 10, y + 100, 10, '#374151');
+      X + 10, y + 104, 10.5, '#374151');
   };
   // Resolved sheet: the decision explained in complete lines.
   const whyBox = (y) => {
@@ -559,12 +562,11 @@ function drawRight(st) {
   // from r18; the panel around them is what shrank.
   const fc = orderForecast(st);
   rr(X, 116, Wd, 146, 9, '#e3f0ff', '#1d5fc4');
-  tx('NO MISS \u2014 EXACT \u00B7 cancel 9 HP', X + 12, 134, 13.5, '#1d5fc4', true);
-  tx('Mira Fireball 14 \u00B7 rng 4 \u00B7 burst', X + 12, 154, 13, '#14213d', true);
-  tx('Hound 15: 24 = 14+2+4+4 \u2192 KILL', X + 12, 173, 12.5, '#14213d', true);
-  tx('   +2 high \u00B7 +4 steam \u00B7 +4 combo', X + 12, 190, 11.5, '#555');
-  tx('Repeater 12: 16 = 14+2 high \u2192 KILL', X + 12, 208, 12.5, '#14213d', true);
-  tx('Knight 26\u219213: 13 = 14+2\u22123 cover', X + 12, 226, 12.5, '#14213d', true);
+  tx('NO MISS \u2014 Mira Fireball 14', X + 12, 138, 14.5, '#1d5fc4', true);
+  tx('Hound 15: 24 = 14+2+4+4 \u2192 KILL', X + 12, 164, 12.5, '#14213d', true);
+  tx('   +2 high \u00B7 +4 steam \u00B7 +4 combo', X + 12, 183, 12, '#555');
+  tx('Repeater 12: 16 = 14+2 high \u2192 KILL', X + 12, 205, 12.5, '#14213d', true);
+  tx('Knight 26\u219213: 13 = 14+2\u22123 cover', X + 12, 225, 12.5, '#14213d', true);
   const joss = st.units.find(u => u.name === 'Joss');
   const price = i => echoPriceOnTerrain(st, fc.caster, fc.skill, joss, i).total;
   [['OPEN', price(0)], ['FOREST', price(2)], ['WET', price(4)],
@@ -575,10 +577,10 @@ function drawRight(st) {
     tx(String(val), cxp + 21, 252, 11.5, '#14213d', true, 'center');
   });
   // r19's shortened DECIDE line, kept clear of the panel edge.
-  tx('DECIDE \u2014 pay, burn, or redirect', X, 278, 12.5, '#7a4d00', true);
+  tx('DECIDE', X, 280, 13.5, '#7a4d00', true);
   const opts = [
-    ['1  LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP in 2 turns', '#fde2e4', '#c81e2b'],
-    ['2  CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24 HP', '#e7f6ec', '#2e7d4f'],
+    ['1  LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP', '#fde2e4', '#c81e2b'],
+    ['2  CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24', '#e7f6ec', '#2e7d4f'],
     ['3  REDIRECT ECHO', '1 of 3 relic charges \u00B7 aim at boss 74', '#e3f0ff', '#1d5fc4'],
   ];
   opts.forEach(([a, b, fill, edge], i) => {
