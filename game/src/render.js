@@ -1,15 +1,14 @@
-// ORDER ECHO r21 rendering (on-board declutter leap on r20, the
-// r20 gate's exact lever: layout, panel, footer, text, numbers,
-// nameplates and distinct saturated terrain hues all frozen —
-// only on-board density changes). Gold aim squares, chain rings,
-// the conduct link, ghost outlines, kill flames and status
-// tokens are gone from the tiles; the board keeps exactly one
-// overlay story: Joss's gold T-2 ring + badge and ONE red dashed
-// echo arc from Mira onto Joss, so the grid and the chunky
-// silhouettes read clean. The 11 units are spread so no two
-// name+HP plates touch. Every price still lives once, in the
-// panel: NO MISS forecast, 3 priced options, CHAIN FORECAST
-// 18 -> 9 -> 5, intents + boss + UNDO in the footer strip.
+// ORDER ECHO r23 rendering (restore-panel + sparse-outlines leap:
+// single-variable vs r21 — the r21 panel text is restored/kept
+// VERBATIM, every priced number and label: Mira Fireball 14,
+// +2 high / +4 steam / +4 combo, Joss 24 -> 6 HP in 2 turns,
+// 1 of 3 relic charges, echo 18, 7 echoes; the r22 panel dedupe
+// is NOT carried, it read as vagueness in the r22 gate). The only
+// addition vs r21 is r22's 3 sparse gold OUTLINE-ONLY telegraphs
+// (no fill, no tokens, no flames, no aim squares) on the chain
+// tiles — Joss (echo lands), Archer (wet conduct), Wraith (bell
+// ring) — plus r21's red dashed echo arc and gold T-2 ring/badge.
+// Board ~72%, headline, scale counts and long title frozen.
 'use strict';
 
 const cv = document.getElementById('cv');
@@ -359,11 +358,21 @@ function drawBoard(st) {
   // Blocks back-to-front is wrong for raised faces: front rows first,
   // so a tall back block's front face correctly occludes the row ahead.
   for (let y = H - 1; y >= 0; y--) for (let x = 0; x < W; x++) drawTile(st, x, y);
-  // r21 declutter: NO ghost outlines, NO gold aim squares, NO chain
-  // rings or conduct link on the tiles — the panel prices the aim,
-  // the echo and every conduct hop; the board stays one clean grid.
-  // The single overlay is drawn after the figures below: Joss's
-  // gold T-2 ring + badge and one red dashed echo arc onto him.
+  // r23 sparse telegraphs (from r22, outline only): gold outline
+  // (no fill, no token) on the 3 chain-forecast tiles — Joss
+  // (echo lands), Archer (wet conduct), Wraith (bell ring) — so
+  // where each hop lands reads on the board. Nothing else marked:
+  // no aim squares, no flames, no rings, no status tokens. The
+  // r21 panel prices every number verbatim beside it.
+  if (st.screen === 'battle') {
+    for (const name of ['Joss', 'Echo Archer', 'Bell Wraith']) {
+      const u = st.units.find(v => v.name === name && v.hp > 0);
+      if (!u) continue;
+      const [bx, by] = tileTop(st, u.x, u.y);
+      blockTop(bx, by, 3, null, '#ffd670', 4.5);
+      blockTop(bx, by, 8, null, 'rgba(20,33,61,0.55)', 1.6);
+    }
+  }
   // Figures stand on block tops, front rows overlapping back rows.
   const plates = [];
   const units = st.units.filter(u => u.hp > 0)
@@ -400,7 +409,7 @@ function drawBoard(st) {
     tx(u.boss ? '2ND VOICE ' + u.hp : (SHORT[u.name] || u.name) + ' ' + u.hp,
       plateX, plateY + 8, 13.5, '#fff', true, 'center');
   }
-  // The ONE overlay story (r21): the pending echo as a single red
+  // The overlay story (r23): the pending echo as a single red
   // dashed arc from Mira onto Joss — her own fireball coming back
   // in 2 turns — landing inside his gold T-2 ring + badge. No
   // other token, ring, square or flame sits on the tiles; the
