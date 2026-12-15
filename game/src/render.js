@@ -1,4 +1,12 @@
-// ORDER ECHO r31 rendering (DE-DENSE lever on r30 aec559f:
+// ORDER ECHO r32 rendering (C2-depth lever on r31 944c134: r31
+// bracket 0.70/0.70/0.70 all legs but internal vs r28 0.50 split —
+// same game, art-only difference cannot separate. r32 adds ONE priced
+// consequence legible on the cover with zero new rows/badges: the
+// LETHAL FORECAST on the DECIDE header line, priced live from
+// lethalForecast() in sim.js — Ilya holds her tile = dead, 38 HP
+// minus boss Double Toll echo 18x2=36 minus surviving Knight intent
+// 7. Cast/calm board/3 badges/every frozen number verbatim.)
+// Base r31 rendering (DE-DENSE lever on r30 aec559f:
 // r30 gate HOLD — lufiaq repaired 0.70 + HEADPRICE(mang) 0.70 but
 // HEAPMOOR(gentle-badger-68) 0.50 split: depth judged roughly even
 // in HEAPMOOR-first order, look decided, r30 'dense — pastel tiles
@@ -674,6 +682,17 @@ function drawRight(st) {
   });
   // r19's shortened DECIDE line, kept clear of the panel edge.
   tx('DECIDE', X, 280, 13.5, '#7a4d00', true);
+  // r32 LETHAL FORECAST: echo+intent priced together on the DECIDE
+  // header line (no new row, no 4th badge). Live from the sim:
+  // Ilya 38 - boss echo 36 (18 twice) - Knight intent 7 = dead if
+  // she holds her tile; move her (the move echoes) or kill the
+  // Knight first. Joss is not flagged — the Repeater targeting him
+  // dies to the order, so its intent is excluded by the sim.
+  const lethal = lethalForecast(st)[0];
+  if (lethal)
+    tx(lethal.unit.name.toUpperCase() + ' HOLDS = DEAD ' + lethal.hp +
+      '\u2212' + lethal.echoDmg + '\u2212' + lethal.intentDmg,
+      X + Wd, 280, 11.5, '#c81e2b', true, 'right');
   const opts = [
     ['1  LET IT FIRE', 'kill 2 now \u00B7 Joss 24 \u2192 6 HP', '#fde2e4', '#c81e2b'],
     ['2  CANCEL ECHO', 'pay 9 HP now \u00B7 Joss keeps 24/24', '#e7f6ec', '#2e7d4f'],

@@ -260,6 +260,50 @@ function orderForecast(st) {
     chain, chainEcho, inRange: dist(caster, aim) <= skill.range };
 }
 
+// LETHAL FORECAST (r32): price echo + intent together. For each hero,
+// sum every echo due within the T-2 horizon that lands on them if they
+// hold their tile (a boss echo counts twice — its law-break) plus the
+// telegraphed intents of foes who survive the order being priced.
+// A hero whose HP cannot cover that sum is flagged with the exact
+// breakdown, so a death two systems away is a priced decision now:
+// move (the move echoes too), kill the intent source, or pay the loss.
+// Cover derivation: Ilya 38 HP; boss Double Toll echo 18 x2 = 36;
+// Twice-Told Knight survives the order (26-13) and its intent is 7;
+// 38-36-7 = -5, dead if she holds. Joss is NOT flagged: his echo is
+// 18 (24->6) and the Repeater whose intent targets him dies to the
+// order itself, so its 6 is excluded.
+function lethalForecast(st) {
+  const fc = orderForecast(st);
+  const killedByOrder = new Set(fc ? fc.hits.filter(h => h.kills)
+    .map(h => h.unit.id) : []);
+  const out = [];
+  for (const hero of st.units.filter(u => u.side === 'hero' && u.hp > 0)) {
+    let echoDmg = 0;
+    for (const e of st.echoes) {
+      if (e.cancelled || e.dueIn > LAW.echoDelay) continue;
+      const owner = byId(st, e.unitId);
+      if (!owner || owner.hp <= 0 || killedByOrder.has(owner.id)) continue;
+      const skill = SKILLS.find(s => s.name === e.skill) ||
+        { name: e.skill, dmg: e.skill === 'Double Toll' ? 16 : 10,
+          shape: 'cross', status: 'Shock' };
+      const tiles = shapeTiles(skill.shape, owner.x + e.dx, owner.y + e.dy);
+      if (!tiles.some(t => t.x === hero.x && t.y === hero.y)) continue;
+      echoDmg += forecastHit(st, owner, skill, hero, true).total *
+        (owner.boss ? 2 : 1); // THE SECOND VOICE: echoes fire twice
+    }
+    let intentDmg = 0;
+    for (const foe of st.units) {
+      if (foe.side !== 'foe' || foe.hp <= 0 || !foe.intent) continue;
+      if (killedByOrder.has(foe.id)) continue; // dead foes keep no intent
+      if (foe.intent.targetId === hero.id) intentDmg += foe.intent.dmg;
+    }
+    if (echoDmg + intentDmg >= hero.hp)
+      out.push({ unit: hero, hp: hero.hp, echoDmg, intentDmg,
+        hpAfter: hero.hp - echoDmg - intentDmg });
+  }
+  return out;
+}
+
 // Ghost tiles for every pending echo, from each unit's current tile.
 function echoGhosts(st) {
   const out = [];

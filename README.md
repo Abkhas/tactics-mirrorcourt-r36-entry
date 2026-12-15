@@ -1,8 +1,8 @@
-# ORDER ECHO — every order refires at T-2 as a second unit: your fireball echoes onto Joss for 18 exact (24→6 HP in 2 turns) or pay 9 HP to cancel your own echo before it burns your flank; NO MISS exact forecast, 3 priced decisions, chain forecast, terrain-priced board — 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
+# ORDER ECHO: every order refires at T-2 — Joss 24→6 (18) or pay 9 HP to cancel; Ilya holds = dead 38−36−7; 36 battles, 16 classes, 80 skills, 60 combos, 12 bosses, 36 relics, 24 foes, 18 terrains
 
 [![make.fun bounty](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r31-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
-[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r31-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r32-entry/rank.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261214-1600/Abkhas/tactics-orderecho-r32-entry/reward.svg)](https://make.fun/competitions/best-turn-based-tactics-game-20261214-1600)
 
 One law: **every command you give fires again exactly 2 turns later,
 free, from wherever the unit then stands, aimed the same way.** Plan for
@@ -33,6 +33,16 @@ intent, the boss law-break and UNDO:
 - **Numbered priced options** — 1 let it fire (2 kills now, flank
   pays then), 2 cancel the echo (pay 9 HP), 3 redirect it (1 relic
   charge), with A/B outcome maths both ways on the resolved sheet.
+- **Lethal forecast: echo + intent priced together** — the sheet
+  sums every echo due at T-2 landing on a hero who holds their tile
+  (a boss echo counts twice) plus the intents of foes who survive
+  the order being priced, and flags any death before you confirm:
+  **ILYA HOLDS = DEAD 38−36−7** (boss Double Toll echo 18+18, then
+  the Twice-Told Knight's surviving 7 intent; the Knight lives at
+  26−13). Move her — the move echoes too, and the Hush tile north
+  of her fizzles the boss echo to 0 — kill the Knight first, or
+  lose her permanently. Joss is not flagged: the Repeater whose
+  intent targets him dies to the order itself, so its 6 is excluded.
 - **PLAN: terrain prices the echo** — the tile a unit stands on in
   2 turns decides what it pays: Forest full cover halves an echo
   (9, not 18), wet Shallows steam +4 (22), a Hush tile fizzles it
