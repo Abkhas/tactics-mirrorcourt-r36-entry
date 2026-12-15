@@ -1,4 +1,5 @@
-// MIRROR COURT hand-in (Node 22, standard library only).
+// MIRROR COURT hand-in, r36: every blow lands twice, so the dossier
+// carries both the board and its reflection (Node 22, stdlib only).
 // Copies game/ and screenshots/ beside this file to /output (or
 // MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
 // with buildDossier from the kit's vendored vendor/makefun-game.ts.
